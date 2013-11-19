@@ -1182,6 +1182,7 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
 }
 
 void RenderViewImpl::OnNavigate(const FrameMsg_Navigate_Params& params) {
+  LOG(WARNING) << "RenderViewImpl::OnNavigate('" << params.url.spec() << "')";
   FOR_EACH_OBSERVER(RenderViewObserver, observers_, Navigate(params.url));
 }
 
