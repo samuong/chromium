@@ -68,7 +68,6 @@ TEST_F(InProcessRendererTestTest, TestLoadBlankPage) {
   ProcessPendingMessages();
 }
 
-/*
 TEST_F(InProcessRendererTestTest, TestLoadInlineHTML) {
   GURL url("data:test/html;charset=utf-8,hello world");
   GetMainFrame()->loadRequest(blink::WebURLRequest(url));
@@ -87,6 +86,7 @@ TEST_F(InProcessRendererTestTest, TestExecuteJavaScript) {
   EXPECT_EQ(3, result);
 }
 
+/*
 TEST_F(InProcessRendererTestTest, TestExtensionDispatcher) {
 //  ext_dir_.WriteManifest(kManifest);
 //  ext_dir_.WriteFile(FILE_PATH_LITERAL("background.js"), kBackgroundJs);
