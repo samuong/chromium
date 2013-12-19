@@ -1342,6 +1342,103 @@ bool RenderProcessHostImpl::Send(IPC::Message* msg) {
     return true;
   }
 
+  std::string kind, name, l;
+  bool skip = false;
+#define CASE(KIND) case KIND: kind=#KIND; break
+  switch(IPC_MESSAGE_ID_CLASS(msg->type())) {
+    CASE(ViewMsgStart);
+    CASE(ChromeMsgStart);
+    CASE(ExtensionMsgStart);
+    CASE(VisitedLinkMsgStart);
+    CASE(ChildProcessMsgStart);
+    CASE(AutofillMsgStart);
+    CASE(PrintMsgStart);
+    CASE(SafeBrowsingMsgStart);
+    CASE(ImageMsgStart);
+    CASE(ResourceMsgStart);
+  }
+#undef CASE
+#define CASE(TYPE) case TYPE::ID: name = #TYPE; break
+#define SKIP(TYPE) case TYPE::ID: skip=true; break
+  switch(msg->type()){
+    CASE(ViewMsg_Close);
+    SKIP(ViewMsg_UpdateScreenRects);
+    CASE(ViewMsg_AllowBindings);
+    SKIP(ViewMsg_UpdateRect_ACK);
+    SKIP(ViewMsg_ScriptEvalRequest);
+    CASE(ViewMsg_Navigate);
+    CASE(ViewMsg_SwapOut);
+    CASE(ViewMsg_WasSwappedOut);
+    SKIP(ViewMsg_SetActive);
+    SKIP(ViewMsg_SetInputMethodActive);
+    SKIP(ViewMsg_UpdateTargetURL_ACK);
+    CASE(ViewMsg_New);
+    CASE(ExtensionMsg_Response);
+    CASE(ExtensionMsg_MessageInvoke);
+    CASE(ExtensionMsg_SetFunctionNames);
+    CASE(ExtensionMsg_SetSystemFont);
+    CASE(ExtensionMsg_ActivateExtension);
+    CASE(ExtensionMsg_Loaded);
+    CASE(ExtensionMsg_Unloaded);
+    CASE(ExtensionMsg_SetScriptingWhitelist);
+    CASE(ExtensionMsg_ExecuteCode);
+    CASE(ExtensionMsg_UpdateUserScripts);
+    CASE(ExtensionMsg_GetApplicationInfo);
+    CASE(ExtensionMsg_UpdateBrowserWindowId);
+    CASE(ExtensionMsg_SetTabId);
+    CASE(ExtensionMsg_UpdatePermissions);
+    CASE(ExtensionMsg_UpdateTabSpecificPermissions);
+    CASE(ExtensionMsg_ClearTabSpecificPermissions);
+    CASE(ExtensionMsg_NotifyRenderViewType);
+    CASE(ExtensionMsg_UsingWebRequestAPI);
+    CASE(ExtensionMsg_ShouldSuspend);
+    CASE(ExtensionMsg_Suspend);
+    CASE(ExtensionMsg_CancelSuspend);
+    CASE(ExtensionMsg_InlineWebstoreInstallResponse);
+    CASE(ExtensionMsg_GetAppInstallStateResponse);
+    CASE(ExtensionMsg_DispatchOnConnect);
+    CASE(ExtensionMsg_DeliverMessage);
+    CASE(ExtensionMsg_DispatchOnDisconnect);
+    CASE(ExtensionMsg_SetChannel);
+    CASE(ExtensionMsg_AddMessageToConsole);
+    CASE(ExtensionMsg_AppWindowClosed);
+    CASE(ExtensionMsg_WatchPages);
+    //CASE(ResourceHostMsg_Request);
+    CASE(ResourceMsg_ReceivedResponse);
+    CASE(ResourceMsg_ReceivedCachedMetadata);
+    CASE(ResourceMsg_UploadProgress);
+    CASE(ResourceMsg_ReceivedRedirect);
+    CASE(ResourceMsg_SetDataBuffer);
+    CASE(ResourceMsg_DataReceived);
+    CASE(ResourceMsg_DataDownloaded);
+    CASE(ResourceMsg_RequestComplete);
+    CASE(ResourceHostMsg_RequestResource);
+    //CASE(ResourceHostMsg_Request);
+    CASE(ResourceHostMsg_CancelRequest);
+    CASE(ResourceHostMsg_FollowRedirect);
+    CASE(ResourceHostMsg_SyncLoad);
+    //CASE(ResourceHostMsg_Request);
+    CASE(ResourceHostMsg_DataReceived_ACK);
+    CASE(ResourceHostMsg_DataDownloaded_ACK);
+    CASE(ResourceHostMsg_UploadProgress_ACK);
+    CASE(ResourceHostMsg_ReleaseDownloadedFile);
+    CASE(ResourceHostMsg_DidChangePriority);
+  }
+#undef CASE
+#undef SKIP
+  if (skip)
+    ;
+  else if (!name.empty())
+    LOG(WARNING) << name << " to " << getpid() << " = pid, " << GetID() << '/' << msg->routing_id();
+  else if (!kind.empty()) {
+    LOG(WARNING) << kind << '/' << IPC_MESSAGE_ID_LINE(msg->type()) << "(" << msg->msg_log() << ") to "
+                 << getpid() << " = pid, " << GetID() << '/' << msg->routing_id();
+  } else {
+    LOG(WARNING) << IPC_MESSAGE_ID_CLASS(msg->type()) << '/'
+                 << IPC_MESSAGE_ID_LINE(msg->type()) << "(" << msg->msg_log() << ") to " << getpid() << " = pid, " << GetID() << '/'
+                 << msg->routing_id();
+  }
+
   return channel_->Send(msg);
 }
 
@@ -1351,6 +1448,98 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
 
   if (deleting_soon_ || fast_shutdown_started_)
     return false;
+
+  std::string kind, name, l;
+  bool skip = false;
+#define CASE(KIND) case KIND: kind=#KIND; break
+  switch(IPC_MESSAGE_ID_CLASS(msg.type())) {
+    CASE(ViewMsgStart);
+    CASE(ChromeMsgStart);
+    CASE(ExtensionMsgStart);
+    CASE(VisitedLinkMsgStart);
+    CASE(ChildProcessMsgStart);
+    CASE(AutofillMsgStart);
+    CASE(PrintMsgStart);
+    CASE(SafeBrowsingMsgStart);
+    CASE(ImageMsgStart);
+    CASE(ResourceMsgStart);
+  }
+#undef CASE
+#define CASE(TYPE) case TYPE::ID: name = #TYPE; break
+#define SKIP(TYPE) case TYPE::ID: skip=true; break
+  switch(msg.type()){
+    CASE(ViewMsg_Close);
+    SKIP(ViewMsg_UpdateScreenRects);
+    CASE(ViewMsg_AllowBindings);
+    SKIP(ViewMsg_UpdateRect_ACK);
+    SKIP(ViewMsg_ScriptEvalRequest);
+    CASE(ViewMsg_Navigate);
+    CASE(ViewMsg_SwapOut);
+    CASE(ViewMsg_WasSwappedOut);
+    SKIP(ViewMsg_SetActive);
+    SKIP(ViewMsg_SetInputMethodActive);
+    SKIP(ViewMsg_UpdateTargetURL_ACK);
+    CASE(ViewMsg_New);
+    CASE(ExtensionHostMsg_Request);
+    CASE(ExtensionHostMsg_RequestForIOThread);
+    CASE(ExtensionHostMsg_AddListener);
+    CASE(ExtensionHostMsg_RemoveListener);
+    CASE(ExtensionHostMsg_AddLazyListener);
+    CASE(ExtensionHostMsg_RemoveLazyListener);
+    CASE(ExtensionHostMsg_AddFilteredListener);
+    CASE(ExtensionHostMsg_RemoveFilteredListener);
+    CASE(ExtensionHostMsg_EventAck);
+    CASE(ExtensionHostMsg_PostMessage);
+    CASE(ExtensionHostMsg_CloseChannel);
+    CASE(ExtensionHostMsg_ContentScriptsExecuting);
+    CASE(ExtensionHostMsg_DidGetApplicationInfo);
+    CASE(ExtensionHostMsg_InlineWebstoreInstall);
+    CASE(ExtensionHostMsg_GetAppInstallState);
+    CASE(ExtensionHostMsg_ResponseAck);
+    CASE(ExtensionHostMsg_ShouldSuspendAck);
+    CASE(ExtensionHostMsg_SuspendAck);
+    CASE(ExtensionHostMsg_IncrementLazyKeepaliveCount);
+    CASE(ExtensionHostMsg_DecrementLazyKeepaliveCount);
+    CASE(ExtensionHostMsg_ResumeRequests);
+    CASE(ExtensionHostMsg_UpdateDraggableRegions);
+    CASE(ExtensionHostMsg_AddAPIActionToActivityLog);
+    CASE(ExtensionHostMsg_AddEventToActivityLog);
+    CASE(ExtensionHostMsg_AddDOMActionToActivityLog);
+    CASE(ExtensionHostMsg_OnWatchedPageChange);
+    //CASE(ResourceHostMsg_Request);
+    CASE(ResourceMsg_ReceivedResponse);
+    CASE(ResourceMsg_ReceivedCachedMetadata);
+    CASE(ResourceMsg_UploadProgress);
+    CASE(ResourceMsg_ReceivedRedirect);
+    CASE(ResourceMsg_SetDataBuffer);
+    CASE(ResourceMsg_DataReceived);
+    CASE(ResourceMsg_DataDownloaded);
+    CASE(ResourceMsg_RequestComplete);
+    CASE(ResourceHostMsg_RequestResource);
+    //CASE(ResourceHostMsg_Request);
+    CASE(ResourceHostMsg_CancelRequest);
+    CASE(ResourceHostMsg_FollowRedirect);
+    CASE(ResourceHostMsg_SyncLoad);
+    //CASE(ResourceHostMsg_Request);
+    CASE(ResourceHostMsg_DataReceived_ACK);
+    CASE(ResourceHostMsg_DataDownloaded_ACK);
+    CASE(ResourceHostMsg_UploadProgress_ACK);
+    CASE(ResourceHostMsg_ReleaseDownloadedFile);
+    CASE(ResourceHostMsg_DidChangePriority);
+  }
+#undef CASE
+#undef SKIP
+  if (skip)
+    ;
+  else if (!name.empty())
+    LOG(WARNING) << name << " from " << GetID() << '/' << msg.routing_id();
+  else if (!kind.empty())
+    LOG(WARNING) << kind << '/' << IPC_MESSAGE_ID_LINE(msg.type()) << " from "
+                 << GetID() << '/' << msg.routing_id();
+  else
+    LOG(WARNING) << IPC_MESSAGE_ID_CLASS(msg.type()) << '/'
+                 << IPC_MESSAGE_ID_LINE(msg.type()) << " from " << GetID() << '/'
+                 << msg.routing_id();
 
   mark_child_process_activity_time();
   if (msg.routing_id() == MSG_ROUTING_CONTROL) {

@@ -278,6 +278,28 @@ ResourceDispatcher::~ResourceDispatcher() {
 // ResourceDispatcher implementation ------------------------------------------
 
 bool ResourceDispatcher::OnMessageReceived(const IPC::Message& message) {
+#define MY_LOG_IPC(TYPE) \
+  if (message.type() == TYPE::ID) \
+    LOG(WARNING) << "samuong: ResourceDispatcher: " << #TYPE;
+
+  MY_LOG_IPC(ResourceMsg_ReceivedResponse)
+  MY_LOG_IPC(ResourceMsg_ReceivedCachedMetadata)
+  MY_LOG_IPC(ResourceMsg_UploadProgress)
+  MY_LOG_IPC(ResourceMsg_ReceivedRedirect)
+  MY_LOG_IPC(ResourceMsg_SetDataBuffer)
+  MY_LOG_IPC(ResourceMsg_DataReceived)
+  MY_LOG_IPC(ResourceMsg_DataDownloaded)
+  MY_LOG_IPC(ResourceMsg_RequestComplete)
+  MY_LOG_IPC(ResourceHostMsg_RequestResource)
+  MY_LOG_IPC(ResourceHostMsg_CancelRequest)
+  MY_LOG_IPC(ResourceHostMsg_FollowRedirect)
+  MY_LOG_IPC(ResourceHostMsg_SyncLoad)
+  MY_LOG_IPC(ResourceHostMsg_DataReceived_ACK)
+  MY_LOG_IPC(ResourceHostMsg_DataDownloaded_ACK)
+  MY_LOG_IPC(ResourceHostMsg_UploadProgress_ACK)
+  MY_LOG_IPC(ResourceHostMsg_ReleaseDownloadedFile)
+  MY_LOG_IPC(ResourceHostMsg_DidChangePriority)
+
   if (!IsResourceDispatcherMessage(message)) {
     return false;
   }

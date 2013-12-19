@@ -842,6 +842,28 @@ bool ResourceDispatcherHostImpl::OnMessageReceived(
     const IPC::Message& message,
     ResourceMessageFilter* filter,
     bool* message_was_ok) {
+#define MY_LOG_IPC(TYPE) \
+  if (message.type() == TYPE::ID) \
+    LOG(WARNING) << "samuong: ResourceDispatcherHostImpl: " << #TYPE;
+
+  MY_LOG_IPC(ResourceMsg_ReceivedResponse)
+  MY_LOG_IPC(ResourceMsg_ReceivedCachedMetadata)
+  MY_LOG_IPC(ResourceMsg_UploadProgress)
+  MY_LOG_IPC(ResourceMsg_ReceivedRedirect)
+  MY_LOG_IPC(ResourceMsg_SetDataBuffer)
+  MY_LOG_IPC(ResourceMsg_DataReceived)
+  MY_LOG_IPC(ResourceMsg_DataDownloaded)
+  MY_LOG_IPC(ResourceMsg_RequestComplete)
+  MY_LOG_IPC(ResourceHostMsg_RequestResource)
+  MY_LOG_IPC(ResourceHostMsg_CancelRequest)
+  MY_LOG_IPC(ResourceHostMsg_FollowRedirect)
+  MY_LOG_IPC(ResourceHostMsg_SyncLoad)
+  MY_LOG_IPC(ResourceHostMsg_DataReceived_ACK)
+  MY_LOG_IPC(ResourceHostMsg_DataDownloaded_ACK)
+  MY_LOG_IPC(ResourceHostMsg_UploadProgress_ACK)
+  MY_LOG_IPC(ResourceHostMsg_ReleaseDownloadedFile)
+  MY_LOG_IPC(ResourceHostMsg_DidChangePriority)
+
   filter_ = filter;
   bool handled = true;
   IPC_BEGIN_MESSAGE_MAP_EX(ResourceDispatcherHostImpl, message, *message_was_ok)
