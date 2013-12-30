@@ -69,9 +69,11 @@ TEST_F(InProcessRendererTestTest, TestLoadBlankPage) {
 }
 
 TEST_F(InProcessRendererTestTest, TestLoadInlineHTML) {
-  GURL url("data:test/html;charset=utf-8,hello world");
+  GURL url("data:text/html;charset=utf-8,<input type=\"text\" id=\"x\"/>");
   GetMainFrame()->loadRequest(blink::WebURLRequest(url));
   ProcessPendingMessages();
+  //gfx::Rect bounds = GetElementBounds("x");
+  //EXPECT_FALSE(bounds.IsEmpty());
 }
 
 TEST_F(InProcessRendererTestTest, TestLoadGoogleHomePage) {
