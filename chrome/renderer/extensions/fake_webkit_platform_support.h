@@ -4,6 +4,10 @@
 
 #include "webkit/child/webkitplatformsupport_child_impl.h"
 
+namespace webkit_glue {
+  class SimpleWebMimeRegistryImpl;
+}
+
 class FakeWebKitPlatformSupport
   : public webkit_glue::WebKitPlatformSupportChildImpl {
  public:
@@ -23,6 +27,25 @@ class FakeWebKitPlatformSupport
 
   virtual blink::WebSandboxSupport* sandboxSupport() OVERRIDE;
 
+  // Must return non-null.
+  virtual blink::WebClipboard* clipboard() OVERRIDE;
+
+  // Must return non-null.
+  virtual blink::WebFileUtilities* fileUtilities() OVERRIDE;
+
+  // Must return non-null.
+  virtual blink::WebMimeRegistry* mimeRegistry() OVERRIDE;
+
+  // Must return non-null.
+  virtual blink::WebBlobRegistry* blobRegistry() OVERRIDE;
+
+  // Must return non-null.
+  virtual blink::WebFileSystem* fileSystem() OVERRIDE;
+
+  // Must return non-null.
+  virtual blink::WebIDBFactory* idbFactory() OVERRIDE;
+
  protected:
  private:
+  scoped_ptr<webkit_glue::SimpleWebMimeRegistryImpl> mime_registry_;
 };

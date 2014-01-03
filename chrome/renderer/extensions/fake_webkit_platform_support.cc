@@ -11,8 +11,12 @@
 #include "content/child/webkitplatformsupport_impl.h"
 #include "content/child/websocket_bridge.h"
 #include "content/public/common/content_client.h"
+#include "webkit/glue/simple_webmimeregistry_impl.h"
 
-FakeWebKitPlatformSupport::FakeWebKitPlatformSupport() {
+using webkit_glue::SimpleWebMimeRegistryImpl;
+
+FakeWebKitPlatformSupport::FakeWebKitPlatformSupport()
+  : mime_registry_(new SimpleWebMimeRegistryImpl()) {
 }
 
 FakeWebKitPlatformSupport::~FakeWebKitPlatformSupport() {
@@ -51,5 +55,35 @@ FakeWebKitPlatformSupport::CreateWebSocketStreamBridge(
 // This is similar to RendererWebKitPlatformSupportImplNoSandboxImpl in
 // content/public/test/render_view_test.cc.
 blink::WebSandboxSupport* FakeWebKitPlatformSupport::sandboxSupport() {
+  return NULL;
+}
+
+blink::WebClipboard* FakeWebKitPlatformSupport::clipboard() {
+  LOG(WARNING) << "samuong: " << "clipboard() returning null";
+  return NULL;
+}
+
+blink::WebFileUtilities* FakeWebKitPlatformSupport::fileUtilities() {
+  LOG(WARNING) << "samuong: " << "fileUtilities() returning null";
+  return NULL;
+}
+
+blink::WebMimeRegistry* FakeWebKitPlatformSupport::mimeRegistry() {
+  LOG(WARNING) << "samuong: " << "mimeRegistry() returning mime_registry_";
+  return mime_registry_.get();
+}
+
+blink::WebBlobRegistry* FakeWebKitPlatformSupport::blobRegistry() {
+  LOG(WARNING) << "samuong: " << "blobRegistry() returning null";
+  return NULL;
+}
+
+blink::WebFileSystem* FakeWebKitPlatformSupport::fileSystem() {
+  LOG(WARNING) << "samuong: " << "fileSystem() returning null";
+  return NULL;
+}
+
+blink::WebIDBFactory* FakeWebKitPlatformSupport::idbFactory() {
+  LOG(WARNING) << "samuong: " << "idbFactory() returning null";
   return NULL;
 }

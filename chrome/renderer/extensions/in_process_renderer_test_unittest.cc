@@ -18,6 +18,7 @@
 
 using std::cout;
 using std::endl;
+using base::ASCIIToUTF16;
 
 namespace extensions {
 
@@ -68,12 +69,16 @@ TEST_F(InProcessRendererTestTest, TestLoadBlankPage) {
   ProcessPendingMessages();
 }
 
-TEST_F(InProcessRendererTestTest, TestLoadInlineHTML) {
-  GURL url("data:text/html;charset=utf-8,<input type=\"text\" id=\"x\"/>");
+TEST_F(InProcessRendererTestTest, TestLoadDataURL) {
+  GURL url("data:text/html;charset=utf-8,<input type=\"text\" id=\"exists\"/>");
   GetMainFrame()->loadRequest(blink::WebURLRequest(url));
   ProcessPendingMessages();
-  gfx::Rect bounds = GetElementBounds("x");
-  EXPECT_FALSE(bounds.IsEmpty());
+
+  gfx::Rect exists = GetElementBounds("exists");
+  EXPECT_FALSE(exists.IsEmpty());
+
+  gfx::Rect doesnt_exist = GetElementBounds("doesnt_exist");
+  EXPECT_TRUE(doesnt_exist.IsEmpty());
 }
 
 TEST_F(InProcessRendererTestTest, TestLoadGoogleHomePage) {
