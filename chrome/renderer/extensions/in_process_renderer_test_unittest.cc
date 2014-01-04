@@ -23,8 +23,6 @@ class InProcessRendererTestTest : public InProcessRendererTest {
  protected:
   virtual void SetUp() OVERRIDE;
   virtual void TearDown() OVERRIDE;
-
-  //TestExtensionDir ext_dir_;
 };
 
 InProcessRendererTestTest::InProcessRendererTestTest()
@@ -66,11 +64,23 @@ TEST_F(InProcessRendererTestTest, LoadFileURL) {
   base::ScopedTempDir dir;
   EXPECT_TRUE(dir.CreateUniqueTempDir());
 
+  // Q - why isn't this trying to use fake resource loader?
+  // A - broken because the url load request is sent to the browser process
+  // (since it determines that we should fork a new renderer process)
+  // see void RenderViewImpl::OpenURL(WebFrame* frame,
+  // need to intercept Send(new ViewHostMsg_OpenURL(routing_id_, params));
+  // will fix this later, as i'm not convinced this is needed for extensions
   std::string kTestHtml("<input type=\"text\" id=\"exists\"/>");
   base::FilePath path = dir.path().Append("test.html");
   file_util::WriteFile(path, kTestHtml.c_str(), kTestHtml.size());
 
+  // we need to load about:blank here because
+  // content::RenderViewImpl::DecidePolicyForNavigation does a
+  // DCHECK(!source_url.is_empty())
+  GetMainFrame()->loadRequest(blink::WebURLRequest(GURL("about:blank")));
+  ProcessPendingMessages();
   GURL url(string("file://").append(path.value()));
+  LOG(INFO) << "loading " << url.spec();
   GetMainFrame()->loadRequest(blink::WebURLRequest(url));
   ProcessPendingMessages();
 
@@ -83,6 +93,8 @@ TEST_F(InProcessRendererTestTest, LoadFileURL) {
 
 /*
 TEST_F(InProcessRendererTestTest, LoadExtension) {
+  //TestExtensionDir ext_dir_;
+
 const char kManifest[] =
     "{\n"
     "  \"name\": \"Extension unit test test\",\n"
