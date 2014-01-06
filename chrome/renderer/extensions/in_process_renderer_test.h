@@ -6,6 +6,7 @@
 #define CHROME_RENDERER_EXTENSIONS_IN_PROCESS_RENDERER_TEST_
 
 #include "base/memory/scoped_ptr.h"
+#include "chrome/renderer/extensions/dispatcher.h"
 #include "content/public/test/render_view_test.h"
 
 class FakeWebKitPlatformSupport;
@@ -17,8 +18,11 @@ public:
   InProcessRendererTest();
   virtual ~InProcessRendererTest();
 
+  void LoadUnpackedExtension(const base::FilePath& path);
+
 protected:
   scoped_ptr<FakeWebKitPlatformSupport> fake_webkit_platform_support_;
+  scoped_ptr<extensions::Dispatcher> extension_dispatcher_;
 
   virtual void SetUp() OVERRIDE;
   virtual void TearDown() OVERRIDE;

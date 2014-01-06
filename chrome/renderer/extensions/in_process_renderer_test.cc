@@ -7,13 +7,23 @@
 #include "third_party/WebKit/public/platform/Platform.h"
 #include "third_party/WebKit/public/web/WebKit.h"
 
+using extensions::Dispatcher;
+
 InProcessRendererTest::InProcessRendererTest() : RenderViewTest() {
 }
 
 InProcessRendererTest::~InProcessRendererTest() {
 }
 
+void InProcessRendererTest::LoadUnpackedExtension(const base::FilePath& path) {
+  LOG(INFO) << "LoadUnpackedExtension(" << path.value() << ");";
+}
+
 void InProcessRendererTest::SetUp() {
+  // XXX: might need to set this up in a ContentRendererClient
+  extension_dispatcher_.reset(new Dispatcher());
+
+  LOG(INFO) << "SetUp()";
   // Subclasses can initialize blink themselves, or inject their own
   // implementation of FakeWebKitPlatformSupport, before calling
   // InProcessRendererTest::SetUp().
@@ -27,5 +37,6 @@ void InProcessRendererTest::SetUp() {
 }
 
 void InProcessRendererTest::TearDown() {
+  LOG(INFO) << "TearDown()";
   RenderViewTest::TearDown();
 }

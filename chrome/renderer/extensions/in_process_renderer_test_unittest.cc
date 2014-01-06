@@ -20,10 +20,6 @@ class InProcessRendererTestTest : public InProcessRendererTest {
  public:
   InProcessRendererTestTest();
   virtual ~InProcessRendererTestTest();
-
- protected:
-  virtual void SetUp() OVERRIDE;
-  virtual void TearDown() OVERRIDE;
 };
 
 InProcessRendererTestTest::InProcessRendererTestTest()
@@ -31,14 +27,6 @@ InProcessRendererTestTest::InProcessRendererTestTest()
 }
 
 InProcessRendererTestTest::~InProcessRendererTestTest() {
-}
-
-void InProcessRendererTestTest::SetUp() {
-  InProcessRendererTest::SetUp();
-}
-
-void InProcessRendererTestTest::TearDown() {
-  InProcessRendererTest::TearDown();
 }
 
 TEST_F(InProcessRendererTestTest, ExecuteJavaScript) {
@@ -93,7 +81,7 @@ TEST_F(InProcessRendererTestTest, LoadFileURL) {
 }
 
 TEST_F(InProcessRendererTestTest, LoadExtension) {
-  TestExtensionDir ext_dir_;
+  TestExtensionDir extension_dir;
 
   const char kManifest[] =
     "{\n"
@@ -110,10 +98,14 @@ TEST_F(InProcessRendererTestTest, LoadExtension) {
     "  console.log(JSON.stringify(platformInfo));"
     "}";
 
-  ext_dir_.WriteManifest(kManifest);
-  ext_dir_.WriteFile(FILE_PATH_LITERAL("background.js"), kBackgroundJs);
+  extension_dir.WriteManifest(kManifest);
+  extension_dir.WriteFile(FILE_PATH_LITERAL("background.js"), kBackgroundJs);
+
+  LoadUnpackedExtension(extension_dir.unpacked_path());
+
+
   /*
-  const Extension* extension = LoadExtension(ext_dir_.unpacked_path());
+  const Extension* extension = LoadExtension(extension_dir.unpacked_path());
   ASSERT_TRUE(extension != NULL);
 
   int result = 0;
