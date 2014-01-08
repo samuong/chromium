@@ -558,8 +558,12 @@ void Dispatcher::OnRenderProcessShutdown() {
 void Dispatcher::OnSetFunctionNames(
     const std::vector<std::string>& names) {
   function_names_.clear();
-  for (size_t i = 0; i < names.size(); ++i)
+  LOG(INFO) << "samuong: vvv OnSetFunctionNames() vvv";
+  for (size_t i = 0; i < names.size(); ++i) {
+    LOG(INFO) << "names[" << i << "] = " << names[i];
     function_names_.insert(names[i]);
+  }
+  LOG(INFO) << "samuong: ^^^ OnSetFunctionNames() ^^^";
 }
 
 void Dispatcher::OnSetSystemFont(const std::string& font_family,
