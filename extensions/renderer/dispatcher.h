@@ -27,6 +27,7 @@
 
 class ChromeRenderViewTest;
 class GURL;
+class InProcessRendererTest;
 class ModuleSystem;
 class URLPattern;
 struct ExtensionMsg_ExternalConnectionInfo;
@@ -136,6 +137,7 @@ class Dispatcher : public content::RenderProcessObserver {
 
  private:
   friend class ::ChromeRenderViewTest;
+  friend class ::InProcessRendererTest;
   FRIEND_TEST_ALL_PREFIXES(RendererPermissionsPolicyDelegateTest,
                            CannotScriptWebstore);
 
