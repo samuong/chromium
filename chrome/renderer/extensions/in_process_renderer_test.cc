@@ -6,8 +6,9 @@
 
 #include <vector>
 
-#include "chrome/common/extensions/extension_messages.h"
+#include "chrome/browser/extensions/extension_function_dispatcher.h"
 #include "chrome/common/extensions/extension_file_util.h"
+#include "chrome/common/extensions/extension_messages.h"
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
 #include "content/public/renderer/render_thread.h"
 #include "extensions/common/extension.h"
@@ -55,6 +56,12 @@ void InProcessRendererTest::LoadUnpackedExtension(const base::FilePath& path) {
   extensions.push_back(params);
 
   extension_dispatcher_->OnLoaded(extensions);
+
+  std::vector<std::string> function_names;
+  ExtensionFunctionDispatcher::GetAllFunctionNames(&function_names);
+  extension_dispatcher_->OnSetFunctionNames(function_names);
+
+  extension_dispatcher_->OnActivateExtension(extension->id());
 }
 
 void InProcessRendererTest::SetUp() {
