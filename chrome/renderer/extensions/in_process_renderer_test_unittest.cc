@@ -90,6 +90,7 @@ TEST_F(InProcessRendererTestTest, LoadExtension) {
     "  \"manifest_version\": 2,\n"
     "  \"description\": \"blah\",\n"
     "  \"background\": { \"scripts\": [\"background.js\"] },\n"
+    "  \"permissions\": [\"history\", \"app.window\"],\n"
     "  \"page_action\": {}\n"
     "}\n";
 
@@ -103,17 +104,13 @@ TEST_F(InProcessRendererTestTest, LoadExtension) {
 
   LoadUnpackedExtension(extension_dir.unpacked_path());
 
-
-  /*
-  const Extension* extension = LoadExtension(extension_dir.unpacked_path());
-  ASSERT_TRUE(extension != NULL);
-
+  // XXX: somehow this doesn't get to RequestSender::StartRequest(), so need to
+  // figure out how the renderer invokes the browser process extension code
   int result = 0;
   const string16& script = ASCIIToUTF16("chrome.app.window.current().getBounds().height");
   EXPECT_TRUE(ExecuteJavaScriptAndReturnIntValue(script, &result));
   std::cout << "=====> script = " << script << std::endl;
   std::cout << "=====> result = " << result << std::endl;
-  */
 }
 
 }
