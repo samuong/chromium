@@ -25,7 +25,7 @@ using extensions::Manifest;
 
 using std::vector;
 
-InProcessRendererTest::InProcessRendererTest() : RenderViewTest() {
+InProcessRendererTest::InProcessRendererTest() : ChromeRenderViewTest() {
 }
 
 InProcessRendererTest::~InProcessRendererTest() { }
@@ -75,15 +75,15 @@ void InProcessRendererTest::SetUp() {
     blink::initialize(fake_webkit_platform_support_.get());
   }
 
-  RenderViewTest::SetUp();
+  ChromeRenderViewTest::SetUp();
 
   // XXX: might need to set this up in a ContentRendererClient
   // XXX: need to do this after RenderViewTest::SetUp(), since it uses the
   // RenderThread which is set up there
-  extension_dispatcher_.reset(new Dispatcher());
+  //extension_dispatcher_ = new Dispatcher();
 }
 
 void InProcessRendererTest::TearDown() {
   LOG(INFO) << "TearDown()";
-  RenderViewTest::TearDown();
+  ChromeRenderViewTest::TearDown();
 }
