@@ -13,7 +13,7 @@
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
 #include "content/public/renderer/render_thread.h"
 #include "content/public/renderer/render_view.h"
-#include "content/renderer/render_view_impl.h"
+//#include "content/renderer/render_view_impl.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/manifest.h"
 #include "third_party/WebKit/public/platform/Platform.h"
@@ -21,7 +21,6 @@
 
 using base::FilePath;
 using content::RenderThread;
-using extension_file_util::LoadExtension;
 using extensions::Dispatcher;
 using extensions::Extension;
 using extensions::Manifest;
@@ -41,19 +40,21 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   // XXX: might also want the following flags:
   //  ALLOW_FILE_ACCESS = 1 << 2,
   //  FOLLOW_SYMLINKS_ANYWHERE = 1 << 5,
-  Extension* extension =
-      LoadExtension(path, Manifest::UNPACKED, Extension::NO_FLAGS, &error);
+  extension_ = extension_file_util::LoadExtension(path,
+                                                  Manifest::UNPACKED,
+                                                  Extension::NO_FLAGS,
+                                                  &error);
 
   if (!error.empty())
     LOG(INFO) << "error = " << error;
 
-  LOG(INFO) << "samuong: url = " << extension->url().spec();
-  LOG(INFO) << "samuong: id = " << extension->id();
-  LOG(INFO) << "samuong: version = " << extension->VersionString();
-  LOG(INFO) << "samuong: short_name = " << extension->short_name();
-  LOG(INFO) << "samuong: description = " << extension->description();
+  LOG(INFO) << "samuong: url = " << extension_->url().spec();
+  LOG(INFO) << "samuong: id = " << extension_->id();
+  LOG(INFO) << "samuong: version = " << extension_->VersionString();
+  LOG(INFO) << "samuong: short_name = " << extension_->short_name();
+  LOG(INFO) << "samuong: description = " << extension_->description();
 
-  ExtensionMsg_Loaded_Params params(extension);
+  ExtensionMsg_Loaded_Params params(extension_);
 
   vector<ExtensionMsg_Loaded_Params> extensions;
   extensions.push_back(params);
@@ -64,9 +65,9 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   ExtensionFunctionDispatcher::GetAllFunctionNames(&function_names);
   extension_dispatcher_->OnSetFunctionNames(function_names);
 
-  extension_dispatcher_->OnActivateExtension(extension->id());
+  extension_dispatcher_->OnActivateExtension(extension_->id());
 
-  return extension;
+  return extension_.get();
 }
 
 string InProcessRendererTest::ExecuteScriptInBackgroundPage(

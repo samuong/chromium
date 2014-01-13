@@ -29,6 +29,7 @@ public:
                                             const std::string& script);
 
 protected:
+  scoped_refptr<extensions::Extension> extension_;
   scoped_ptr<FakeWebKitPlatformSupport> fake_webkit_platform_support_;
 
   virtual void SetUp() OVERRIDE;
