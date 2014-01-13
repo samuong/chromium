@@ -74,8 +74,11 @@ string InProcessRendererTest::ExecuteScriptInBackgroundPage(
     const string& extension_id,
     const string& script) {
   // XXX: should we do something with the extension_id?
+  /*
   RenderViewImpl* impl = static_cast<RenderViewImpl*>(view_);
   impl->OnScriptEvalRequest(base::string16(), script, 0, false);
+  */
+  ExecuteJavaScript(script.c_str());
   LOG(WARNING) << "samuong: don't know what to return just yet...";
   return string();
 }
