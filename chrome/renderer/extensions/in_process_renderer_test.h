@@ -25,9 +25,6 @@ public:
 
   extensions::Extension* LoadExtension(const base::FilePath& path);
 
-  std::string ExecuteScriptInBackgroundPage(const std::string& extension_id,
-                                            const std::string& script);
-
 protected:
   scoped_refptr<extensions::Extension> extension_;
   scoped_ptr<FakeWebKitPlatformSupport> fake_webkit_platform_support_;

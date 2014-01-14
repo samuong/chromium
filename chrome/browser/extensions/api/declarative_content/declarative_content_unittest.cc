@@ -4,10 +4,15 @@
 
 #include "chrome/renderer/extensions/in_process_renderer_test.h"
 
+#include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/extensions/test_extension_dir.h"
 #include "chrome/common/extensions/features/feature_channel.h"
 #include "extensions/common/extension.h"
 #include "testing/gmock/include/gmock/gmock.h"
+
+using base::ASCIIToUTF16;
+using chrome::VersionInfo;
+using extensions::ScopedCurrentChannel;
 
 /*
 #include "base/logging.h"
@@ -63,12 +68,12 @@ const char kBackgroundHelpers[] =
 class DeclarativeContentUnitTest : public InProcessRendererTest {
  public:
   DeclarativeContentUnitTest()
-      : current_channel_(chrome::VersionInfo::CHANNEL_UNKNOWN) {
+      : current_channel_(VersionInfo::CHANNEL_UNKNOWN) {
   }
 
   virtual ~DeclarativeContentUnitTest() {}
 
-  extensions::ScopedCurrentChannel current_channel_;
+  ScopedCurrentChannel current_channel_;
   TestExtensionDir ext_dir_;
 };
 
@@ -84,17 +89,19 @@ TEST_F(DeclarativeContentUnitTest, CanonicalizesPageStateMatcherCss) {
   ASSERT_TRUE(extension);
   ProcessPendingMessages();
 
-  EXPECT_EQ("input[type=\"password\"]",
-            ExecuteScriptInBackgroundPage(
-                extension->id(),
-                "var psm = new PageStateMatcher(\n"
-                "    {css: [\"input[type='password']\"]});\n"
-                "Return(psm.css);"));
+  std::string result;
+  EXPECT_TRUE(ExecuteJavaScriptAndReturnStringValue(
+      ASCIIToUTF16("new PageStateMatcher(\n"
+                   "  {css: [\"input[type='password']\"]}\n"
+                   ").css;"),
+      &result));
+  EXPECT_EQ("input[type=\"password\"]", result);
 
   // XXX: stop right here, since the other tests are failing right now anyway
   // reenable when the above is fixed
   return;
 
+#if 0
   EXPECT_THAT(ExecuteScriptInBackgroundPage(
                   extension->id(),
                   "try {\n"
@@ -133,6 +140,7 @@ TEST_F(DeclarativeContentUnitTest, CanonicalizesPageStateMatcherCss) {
                   "  Return(e.message);\n"
                   "}\n"),
               testing::ContainsRegex("compound selector.*: div input$"));
+#endif
 }
 
 } // namespace

@@ -70,21 +70,6 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   return extension_.get();
 }
 
-string InProcessRendererTest::ExecuteScriptInBackgroundPage(
-    const string& extension_id,
-    const string& script) {
-  // XXX: should we do something with the extension_id?
-  /*
-  RenderViewImpl* impl = static_cast<RenderViewImpl*>(view_);
-  impl->OnScriptEvalRequest(base::string16(), script, 0, false);
-  */
-  ExecuteJavaScript(script.c_str());
-  ProcessPendingMessages();
-  LOG(WARNING) << "samuong: here we need to intercept the ViewHostMsg_DomOperationResponse message and grab the results that normally get sent back to the browser";
-
-  return string();
-}
-
 void InProcessRendererTest::SetUp() {
   LOG(INFO) << "SetUp()";
   // Subclasses can initialize blink themselves, or inject their own
