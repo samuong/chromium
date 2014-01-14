@@ -568,6 +568,7 @@ bool Dispatcher::OnControlMessageReceived(const IPC::Message& message) {
 }
 
 void Dispatcher::WebKitInitialized() {
+  LOG(INFO) << "WebKitInitialized()";
   // For extensions, we want to ensure we call the IdleHandler every so often,
   // even if the extension keeps up activity.
   if (is_extension_process_) {
@@ -591,6 +592,7 @@ void Dispatcher::WebKitInitialized() {
 }
 
 void Dispatcher::IdleNotification() {
+  LOG(INFO) << "IdleNotification()";
   if (is_extension_process_) {
     // Dampen the forced delay as well if the extension stays idle for long
     // periods of time.
@@ -605,12 +607,14 @@ void Dispatcher::IdleNotification() {
 }
 
 void Dispatcher::OnRenderProcessShutdown() {
+  LOG(INFO) << "OnRenderProcessShutdown()";
   v8_schema_registry_.reset();
   forced_idle_timer_.reset();
 }
 
 void Dispatcher::OnSetFunctionNames(
     const std::vector<std::string>& names) {
+  LOG(INFO) << "OnSetFunctionNames()";
   function_names_.clear();
   for (size_t i = 0; i < names.size(); ++i) {
     function_names_.insert(names[i]);
@@ -619,11 +623,13 @@ void Dispatcher::OnSetFunctionNames(
 
 void Dispatcher::OnSetSystemFont(const std::string& font_family,
                                  const std::string& font_size) {
+  LOG(INFO) << "OnSetSystemFont()";
   system_font_family_ = font_family;
   system_font_size_ = font_size;
 }
 
 void Dispatcher::OnSetChannel(int channel) {
+  LOG(INFO) << "OnSetChannel()";
   SetCurrentChannel(static_cast<chrome::VersionInfo::Channel>(channel));
 }
 
@@ -632,6 +638,7 @@ void Dispatcher::OnMessageInvoke(const std::string& extension_id,
                                  const std::string& function_name,
                                  const base::ListValue& args,
                                  bool user_gesture) {
+  LOG(INFO) << "OnMessageInvoke()";
   InvokeModuleSystemMethod(
       NULL, extension_id, module_name, function_name, args, user_gesture);
 }
@@ -642,6 +649,7 @@ void Dispatcher::OnDispatchOnConnect(
     const base::DictionaryValue& source_tab,
     const ExtensionMsg_ExternalConnectionInfo& info,
     const std::string& tls_channel_id) {
+  LOG(INFO) << "OnDispatchOnConnect()";
   DCHECK(!ContainsKey(port_to_tab_id_map_, target_port_id));
   DCHECK_EQ(1, target_port_id % 2);  // target renderer ports have odd IDs.
   int sender_tab_id = -1;
@@ -661,6 +669,7 @@ void Dispatcher::OnDispatchOnConnect(
 
 void Dispatcher::OnDeliverMessage(int target_port_id,
                                   const Message& message) {
+  LOG(INFO) << "OnDeliverMessage()";
   scoped_ptr<RequestSender::ScopedTabID> scoped_tab_id;
   std::map<int, int>::const_iterator it =
       port_to_tab_id_map_.find(target_port_id);
@@ -677,6 +686,7 @@ void Dispatcher::OnDeliverMessage(int target_port_id,
 
 void Dispatcher::OnDispatchOnDisconnect(int port_id,
                                         const std::string& error_message) {
+  LOG(INFO) << "OnDispatchOnDisconnect()";
   MessagingBindings::DispatchOnDisconnect(script_context_set_.GetAll(),
                                           port_id,
                                           error_message,
@@ -685,6 +695,7 @@ void Dispatcher::OnDispatchOnDisconnect(int port_id,
 
 void Dispatcher::OnLoaded(
     const std::vector<ExtensionMsg_Loaded_Params>& loaded_extensions) {
+  LOG(INFO) << "OnLoaded()";
   std::vector<ExtensionMsg_Loaded_Params>::const_iterator i;
   for (i = loaded_extensions.begin(); i != loaded_extensions.end(); ++i) {
     std::string error;
@@ -702,10 +713,12 @@ void Dispatcher::OnLoaded(
 }
 
 void Dispatcher::OnLoadedInternal(scoped_refptr<const Extension> extension) {
+  LOG(INFO) << "OnLoadedInternal()";
   extensions_.Insert(extension);
 }
 
 void Dispatcher::OnUnloaded(const std::string& id) {
+  LOG(INFO) << "OnUnloaded()";
   extensions_.Remove(id);
   active_extension_ids_.erase(id);
 
@@ -740,11 +753,13 @@ void Dispatcher::OnUnloaded(const std::string& id) {
 
 void Dispatcher::OnSetScriptingWhitelist(
     const ExtensionsClient::ScriptingWhitelist& extension_ids) {
+  LOG(INFO) << "OnSetScriptingWhiteList()";
   ExtensionsClient::Get()->SetScriptingWhitelist(extension_ids);
 }
 
 bool Dispatcher::IsExtensionActive(
     const std::string& extension_id) const {
+  LOG(INFO) << "IsExtensionActive()";
   bool is_active =
       active_extension_ids_.find(extension_id) != active_extension_ids_.end();
   if (is_active)
@@ -756,6 +771,7 @@ v8::Handle<v8::Object> Dispatcher::GetOrCreateObject(
     v8::Handle<v8::Object> object,
     const std::string& field,
     v8::Isolate* isolate) {
+  LOG(INFO) << "GetOrCreateObject()";
   v8::Handle<v8::String> key = v8::String::NewFromUtf8(isolate, field.c_str());
   // If the object has a callback property, it is assumed it is an unavailable
   // API, so it is safe to delete. This is checked before GetOrCreateObject is
@@ -774,6 +790,7 @@ v8::Handle<v8::Object> Dispatcher::GetOrCreateObject(
 }
 
 void Dispatcher::AddOrRemoveBindingsForContext(ScriptContext* context) {
+  LOG(INFO) << "AddOrRemoveBindingsForContext()";
   v8::HandleScope handle_scope(context->isolate());
   v8::Context::Scope context_scope(context->v8_context());
 
@@ -845,6 +862,7 @@ v8::Handle<v8::Object> Dispatcher::GetOrCreateBindObjectIfAvailable(
     const std::string& api_name,
     std::string* bind_name,
     ScriptContext* context) {
+  LOG(INFO) << "GetOrCreateBindObjectIfAvailable()";
   std::vector<std::string> split;
   base::SplitString(api_name, '.', &split);
 
@@ -893,6 +911,7 @@ v8::Handle<v8::Object> Dispatcher::GetOrCreateBindObjectIfAvailable(
 
 void Dispatcher::RegisterBinding(const std::string& api_name,
                                  ScriptContext* context) {
+  LOG(INFO) << "RegisterBinding()";
   std::string bind_name;
   v8::Handle<v8::Object> bind_object =
       GetOrCreateBindObjectIfAvailable(api_name, &bind_name, context);
@@ -945,6 +964,7 @@ void Dispatcher::RegisterBinding(const std::string& api_name,
 // NOTE: please use the naming convention "foo_natives" for these.
 void Dispatcher::RegisterNativeHandlers(ModuleSystem* module_system,
                                         ScriptContext* context) {
+  LOG(INFO) << "RegisterNativeHandlers()";
   module_system->RegisterNativeHandler(
       "event_natives",
       scoped_ptr<NativeHandler>(new EventBindings(this, context)));
@@ -1029,6 +1049,7 @@ void Dispatcher::RegisterNativeHandlers(ModuleSystem* module_system,
 }
 
 void Dispatcher::PopulateSourceMap() {
+  LOG(INFO) << "PopulateSourceMap()";
   // Libraries.
   source_map_.RegisterSource("entryIdManager", IDR_ENTRY_ID_MANAGER);
   source_map_.RegisterSource(kEventBindings, IDR_EVENT_BINDINGS_JS);
@@ -1057,6 +1078,8 @@ void Dispatcher::PopulateSourceMap() {
                              IDR_BROWSER_ACTION_CUSTOM_BINDINGS_JS);
   source_map_.RegisterSource("contextMenus",
                              IDR_CONTEXT_MENUS_CUSTOM_BINDINGS_JS);
+  LOG(INFO) << "samuong: source_map_.RegisterSource('declarativeContent', " <<
+      IDR_DECLARATIVE_CONTENT_CUSTOM_BINDINGS_JS;
   source_map_.RegisterSource("declarativeContent",
                              IDR_DECLARATIVE_CONTENT_CUSTOM_BINDINGS_JS);
   source_map_.RegisterSource("declarativeWebRequest",
@@ -1146,6 +1169,7 @@ void Dispatcher::PopulateSourceMap() {
 }
 
 void Dispatcher::PopulateLazyBindingsMap() {
+  LOG(INFO) << "PopulateLazyBindingsMap()";
   lazy_bindings_map_["app"] = InstallAppBindings;
   lazy_bindings_map_["webstore"] = InstallWebstoreBindings;
 }
@@ -1153,6 +1177,7 @@ void Dispatcher::PopulateLazyBindingsMap() {
 void Dispatcher::InstallBindings(ModuleSystem* module_system,
                                  v8::Handle<v8::Context> v8_context,
                                  const std::string& api) {
+  LOG(INFO) << "InstallBindings()";
   std::map<std::string, BindingInstaller>::const_iterator lazy_binding =
       lazy_bindings_map_.find(api);
   if (lazy_binding != lazy_bindings_map_.end()) {
@@ -1169,6 +1194,7 @@ void Dispatcher::InstallBindings(ModuleSystem* module_system,
 void Dispatcher::DidCreateScriptContext(
     WebFrame* frame, v8::Handle<v8::Context> v8_context, int extension_group,
     int world_id) {
+  LOG(INFO) << "DidCreateScriptContext()";
 #if !defined(ENABLE_EXTENSIONS)
   return;
 #endif
@@ -1324,6 +1350,7 @@ void Dispatcher::DidCreateScriptContext(
 }
 
 std::string Dispatcher::GetExtensionID(const WebFrame* frame, int world_id) {
+  LOG(INFO) << "GetExtensionID()";
   if (world_id != 0) {
     // Isolated worlds (content script).
     return user_script_slave_->GetExtensionIdForIsolatedWorld(world_id);
@@ -1339,6 +1366,7 @@ std::string Dispatcher::GetExtensionID(const WebFrame* frame, int world_id) {
 }
 
 bool Dispatcher::IsWithinPlatformApp() {
+  LOG(INFO) << "IsWithinPlatformApp()";
   for (std::set<std::string>::iterator iter = active_extension_ids_.begin();
        iter != active_extension_ids_.end(); ++iter) {
     const Extension* extension = extensions_.GetByID(*iter);
@@ -1350,6 +1378,7 @@ bool Dispatcher::IsWithinPlatformApp() {
 
 void Dispatcher::WillReleaseScriptContext(
     WebFrame* frame, v8::Handle<v8::Context> v8_context, int world_id) {
+  LOG(INFO) << "WillReleaseScriptContext()";
   ScriptContext* context = script_context_set_.GetByV8Context(v8_context);
   if (!context)
     return;
@@ -1363,6 +1392,7 @@ void Dispatcher::WillReleaseScriptContext(
 }
 
 void Dispatcher::DidCreateDocumentElement(blink::WebFrame* frame) {
+  LOG(INFO) << "DidCreateDocumentElement()";
   if (IsWithinPlatformApp()) {
     // WebKit doesn't let us define an additional user agent stylesheet, so we
     // insert the default platform app stylesheet into all documents that are
@@ -1384,12 +1414,14 @@ void Dispatcher::DidMatchCSS(
     blink::WebFrame* frame,
     const blink::WebVector<blink::WebString>& newly_matching_selectors,
     const blink::WebVector<blink::WebString>& stopped_matching_selectors) {
+  LOG(INFO) << "DidMatchCSS()";
   content_watcher_->DidMatchCSS(
       frame, newly_matching_selectors, stopped_matching_selectors);
 }
 
 
 void Dispatcher::OnActivateExtension(const std::string& extension_id) {
+  LOG(INFO) << "OnActivateExtension()";
   const Extension* extension = extensions_.GetByID(extension_id);
   if (!extension) {
     // Extension was activated but was never loaded. This probably means that
@@ -1421,6 +1453,7 @@ void Dispatcher::OnActivateExtension(const std::string& extension_id) {
 
 void Dispatcher::InitOriginPermissions(const Extension* extension,
                                        Feature::Context context_type) {
+  LOG(INFO) << "InitOriginPermissions()";
   // TODO(jstritar): We should try to remove this special case. Also, these
   // whitelist entries need to be updated when the kManagement permission
   // changes.
@@ -1443,6 +1476,7 @@ void Dispatcher::AddOrRemoveOriginPermissions(
     UpdatedExtensionPermissionsInfo::Reason reason,
     const Extension* extension,
     const URLPatternSet& origins) {
+  LOG(INFO) << "AddOrRemoveOriginPermissions()";
   for (URLPatternSet::const_iterator i = origins.begin();
        i != origins.end(); ++i) {
     const char* schemes[] = {
@@ -1467,6 +1501,7 @@ void Dispatcher::AddOrRemoveOriginPermissions(
 }
 
 void Dispatcher::EnableCustomElementWhiteList() {
+  LOG(INFO) << "EnableCustomElementWhiteList()";
   blink::WebCustomElement::addEmbedderCustomElementName("webview");
   // TODO(fsamuel): Add <adview> to the whitelist once it has been converted
   // into a custom element.
@@ -1474,6 +1509,7 @@ void Dispatcher::EnableCustomElementWhiteList() {
 }
 
 void Dispatcher::AddOrRemoveBindings(const std::string& extension_id) {
+  LOG(INFO) << "AddOrRemoveBindings()";
   script_context_set().ForEach(
       extension_id,
       NULL,  // all render views
@@ -1483,6 +1519,7 @@ void Dispatcher::AddOrRemoveBindings(const std::string& extension_id) {
 
 void Dispatcher::OnUpdatePermissions(
   const ExtensionMsg_UpdatePermissions_Params& params) {
+  LOG(INFO) << "OnUpdatePermissions()";
   int reason_id = params.reason_id;
   const std::string& extension_id = params.extension_id;
   const APIPermissionSet& apis = params.apis;
@@ -1524,6 +1561,7 @@ void Dispatcher::OnUpdateTabSpecificPermissions(
     int tab_id,
     const std::string& extension_id,
     const URLPatternSet& origin_set) {
+  LOG(INFO) << "OnUpdateTabSpecificPermissions()";
   RenderView* view = TabFinder::Find(tab_id);
 
   // For now, the message should only be sent to the render view that contains
@@ -1547,6 +1585,7 @@ void Dispatcher::OnUpdateTabSpecificPermissions(
 void Dispatcher::OnClearTabSpecificPermissions(
     int tab_id,
     const std::vector<std::string>& extension_ids) {
+  LOG(INFO) << "OnUpdateTabSpecificPermissions()";
   for (std::vector<std::string>::const_iterator it = extension_ids.begin();
        it != extension_ids.end(); ++it) {
     const Extension* extension = extensions_.GetByID(*it);
@@ -1557,12 +1596,14 @@ void Dispatcher::OnClearTabSpecificPermissions(
 
 void Dispatcher::OnUpdateUserScripts(
     base::SharedMemoryHandle scripts) {
+  LOG(INFO) << "OnUpdateUserScripts()";
   DCHECK(base::SharedMemory::IsHandleValid(scripts)) << "Bad scripts handle";
   user_script_slave_->UpdateScripts(scripts);
   UpdateActiveExtensions();
 }
 
 void Dispatcher::UpdateActiveExtensions() {
+  LOG(INFO) << "UpdateActiveExtensions()";
   // In single-process mode, the browser process reports the active extensions.
   if (CommandLine::ForCurrentProcess()->HasSwitch(::switches::kSingleProcess))
     return;
@@ -1574,6 +1615,7 @@ void Dispatcher::UpdateActiveExtensions() {
 
 void Dispatcher::OnUsingWebRequestAPI(
     bool adblock, bool adblock_plus, bool other) {
+  LOG(INFO) << "OnUsingWebRequestAPI()";
   webrequest_adblock_ = adblock;
   webrequest_adblock_plus_ = adblock_plus;
   webrequest_other_ = other;
@@ -1581,6 +1623,7 @@ void Dispatcher::OnUsingWebRequestAPI(
 
 void Dispatcher::OnShouldSuspend(const std::string& extension_id,
                                  int sequence_id) {
+  LOG(INFO) << "OnShouldSuspend()";
   RenderThread::Get()->Send(
       new ExtensionHostMsg_ShouldSuspendAck(extension_id, sequence_id));
 }
