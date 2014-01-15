@@ -9,18 +9,20 @@
 #include "chrome/browser/extensions/extension_function_dispatcher.h"
 #include "chrome/common/extensions/extension_file_util.h"
 #include "chrome/common/extensions/extension_messages.h"
+#include "chrome/common/chrome_version_info.h"
 #include "chrome/renderer/extensions/dispatcher.h"
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
 #include "content/public/renderer/render_thread.h"
 #include "content/public/renderer/render_view.h"
-//#include "content/renderer/render_view_impl.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/manifest.h"
 #include "third_party/WebKit/public/platform/Platform.h"
 #include "third_party/WebKit/public/web/WebKit.h"
+#include "ui/base/webui/web_ui_util.h"
 
 using base::FilePath;
 using content::RenderThread;
+using chrome::VersionInfo;
 using extensions::Dispatcher;
 using extensions::Extension;
 using extensions::Manifest;
@@ -31,6 +33,45 @@ InProcessRendererTest::InProcessRendererTest() : ChromeRenderViewTest() {
 }
 
 InProcessRendererTest::~InProcessRendererTest() { }
+
+void InProcessRendererTest::SetUp() {
+  LOG(INFO) << "SetUp()";
+  // Subclasses can initialize blink themselves, or inject their own
+  // implementation of FakeWebKitPlatformSupport, before calling
+  // InProcessRendererTest::SetUp().
+  if (!blink::Platform::current()) {
+    if (!fake_webkit_platform_support_)
+      fake_webkit_platform_support_.reset(new FakeWebKitPlatformSupport());
+    blink::initialize(fake_webkit_platform_support_.get());
+  }
+
+  ChromeRenderViewTest::SetUp();
+
+  // After the browser launches the renderer process, the browser's
+  // ExtensionService sends a set of IPC messages to the renderer's Dispatcher.
+  // The following code makes the calls to the Dispatcher directly, and should
+  // roughly match what is in ExtensionService::Observe(), under the switch case
+  // for content::NOTIFICATION_RENDERER_PROCESS_CREATED.
+
+  extension_dispatcher_->OnUsingWebRequestAPI(false, false, false);
+  extension_dispatcher_->WebKitInitialized();
+  extension_dispatcher_->OnSetChannel(VersionInfo::CHANNEL_UNKNOWN);
+
+  scoped_ptr<base::DictionaryValue> fonts(new base::DictionaryValue);
+  webui::SetFontAndTextDirection(fonts.get());
+  std::string font_family, font_size;
+  fonts->GetString("fontfamily", &font_family);
+  fonts->GetString("fontsize", &font_size);
+  extension_dispatcher_->OnSetSystemFont(font_family, font_size);
+
+  std::vector<std::string> function_names;
+  ExtensionFunctionDispatcher::GetAllFunctionNames(&function_names);
+  extension_dispatcher_->OnSetFunctionNames(function_names);
+
+  //extension_dispatcher_->OnSetScriptingWhiteList(?);
+
+  Navigate(GURL("about:blank"));
+}
 
 Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   LOG(INFO) << "LoadExtension(" << path.value() << ");";
@@ -61,32 +102,16 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
 
   extension_dispatcher_->OnLoaded(extensions);
 
-  std::vector<std::string> function_names;
-  ExtensionFunctionDispatcher::GetAllFunctionNames(&function_names);
-  extension_dispatcher_->OnSetFunctionNames(function_names);
-
   extension_dispatcher_->OnActivateExtension(extension_->id());
 
+  // browse to the extension's background page
+  string url("chrome-extension://");
+  url.append(extension_->id());
+  url.append("_generated_background_page.html");
+
+  Navigate(GURL(url));
+
   return extension_.get();
-}
-
-void InProcessRendererTest::SetUp() {
-  LOG(INFO) << "SetUp()";
-  // Subclasses can initialize blink themselves, or inject their own
-  // implementation of FakeWebKitPlatformSupport, before calling
-  // InProcessRendererTest::SetUp().
-  if (!blink::Platform::current()) {
-    if (!fake_webkit_platform_support_)
-      fake_webkit_platform_support_.reset(new FakeWebKitPlatformSupport());
-    blink::initialize(fake_webkit_platform_support_.get());
-  }
-
-  ChromeRenderViewTest::SetUp();
-
-  // XXX: might need to set this up in a ContentRendererClient
-  // XXX: need to do this after RenderViewTest::SetUp(), since it uses the
-  // RenderThread which is set up there
-  //extension_dispatcher_ = new Dispatcher();
 }
 
 void InProcessRendererTest::TearDown() {
