@@ -615,21 +615,23 @@ void Dispatcher::OnRenderProcessShutdown() {
 void Dispatcher::OnSetFunctionNames(
     const std::vector<std::string>& names) {
   LOG(INFO) << "OnSetFunctionNames()";
+  LOG(INFO) << "names.size() = " << names.size();
   function_names_.clear();
   for (size_t i = 0; i < names.size(); ++i) {
+    //LOG(INFO) << names[i];
     function_names_.insert(names[i]);
   }
 }
 
 void Dispatcher::OnSetSystemFont(const std::string& font_family,
                                  const std::string& font_size) {
-  LOG(INFO) << "OnSetSystemFont()";
+  LOG(INFO) << "OnSetSystemFont(" << font_family << ", " << font_size << ")";
   system_font_family_ = font_family;
   system_font_size_ = font_size;
 }
 
 void Dispatcher::OnSetChannel(int channel) {
-  LOG(INFO) << "OnSetChannel()";
+  LOG(INFO) << "OnSetChannel(" << channel << ")";
   SetCurrentChannel(static_cast<chrome::VersionInfo::Channel>(channel));
 }
 
@@ -754,6 +756,11 @@ void Dispatcher::OnUnloaded(const std::string& id) {
 void Dispatcher::OnSetScriptingWhitelist(
     const ExtensionsClient::ScriptingWhitelist& extension_ids) {
   LOG(INFO) << "OnSetScriptingWhiteList()";
+  for (std::vector<std::string>::const_iterator it = extension_ids.begin();
+       it != extension_ids.end();
+       it++) {
+    LOG(INFO) << "extension_id = " << *it;
+  }
   ExtensionsClient::Get()->SetScriptingWhitelist(extension_ids);
 }
 
@@ -911,7 +918,7 @@ v8::Handle<v8::Object> Dispatcher::GetOrCreateBindObjectIfAvailable(
 
 void Dispatcher::RegisterBinding(const std::string& api_name,
                                  ScriptContext* context) {
-  LOG(INFO) << "RegisterBinding()";
+  LOG(INFO) << "RegisterBinding(" << api_name << ")";
   std::string bind_name;
   v8::Handle<v8::Object> bind_object =
       GetOrCreateBindObjectIfAvailable(api_name, &bind_name, context);
@@ -1194,12 +1201,13 @@ void Dispatcher::InstallBindings(ModuleSystem* module_system,
 void Dispatcher::DidCreateScriptContext(
     WebFrame* frame, v8::Handle<v8::Context> v8_context, int extension_group,
     int world_id) {
-  LOG(INFO) << "DidCreateScriptContext()";
+  LOG(INFO) << "Dispatcher::DidCreateScriptContext()";
 #if !defined(ENABLE_EXTENSIONS)
   return;
 #endif
 
   std::string extension_id = GetExtensionID(frame, world_id);
+  LOG(INFO) << "extension_id = " << extension_id;
 
   const Extension* extension = extensions_.GetByID(extension_id);
   if (!extension && !extension_id.empty()) {
@@ -1216,11 +1224,13 @@ void Dispatcher::DidCreateScriptContext(
     extension_id = "";
   }
 
+  LOG(INFO) << "about to call ClassifyJavaScriptContext";
   Feature::Context context_type =
       ClassifyJavaScriptContext(extension,
                                 extension_group,
                                 ScriptContext::GetDataSourceURLForFrame(frame),
                                 frame->document().securityOrigin());
+  LOG(INFO) << "done calling it";
 
   ScriptContext* context =
       new ChromeV8Context(v8_context, frame, extension, context_type);
@@ -1353,14 +1363,18 @@ std::string Dispatcher::GetExtensionID(const WebFrame* frame, int world_id) {
   LOG(INFO) << "GetExtensionID()";
   if (world_id != 0) {
     // Isolated worlds (content script).
+    LOG(INFO) << "case 1";
     return user_script_slave_->GetExtensionIdForIsolatedWorld(world_id);
   }
 
   // TODO(kalman): Delete this check.
-  if (frame->document().securityOrigin().isUnique())
+  if (frame->document().securityOrigin().isUnique()) {
+    LOG(INFO) << "case 2";
     return std::string();
+  }
 
   // Extension pages (chrome-extension:// URLs).
+  LOG(INFO) << "case 3";
   GURL frame_url = ScriptContext::GetDataSourceURLForFrame(frame);
   return extensions_.GetExtensionOrAppIDByURL(frame_url);
 }
@@ -1421,7 +1435,7 @@ void Dispatcher::DidMatchCSS(
 
 
 void Dispatcher::OnActivateExtension(const std::string& extension_id) {
-  LOG(INFO) << "OnActivateExtension()";
+  LOG(INFO) << "OnActivateExtension(" << extension_id << ")";
   const Extension* extension = extensions_.GetByID(extension_id);
   if (!extension) {
     // Extension was activated but was never loaded. This probably means that
@@ -1596,7 +1610,7 @@ void Dispatcher::OnClearTabSpecificPermissions(
 
 void Dispatcher::OnUpdateUserScripts(
     base::SharedMemoryHandle scripts) {
-  LOG(INFO) << "OnUpdateUserScripts()";
+  LOG(INFO) << "OnUpdateUserScripts(" << scripts.fd << ") pid=" << getpid();
   DCHECK(base::SharedMemory::IsHandleValid(scripts)) << "Bad scripts handle";
   user_script_slave_->UpdateScripts(scripts);
   UpdateActiveExtensions();
@@ -1615,7 +1629,7 @@ void Dispatcher::UpdateActiveExtensions() {
 
 void Dispatcher::OnUsingWebRequestAPI(
     bool adblock, bool adblock_plus, bool other) {
-  LOG(INFO) << "OnUsingWebRequestAPI()";
+  LOG(INFO) << "OnUsingWebRequestAPI(" << adblock << ", " << adblock_plus << ", " << other << ")";
   webrequest_adblock_ = adblock;
   webrequest_adblock_plus_ = adblock_plus;
   webrequest_other_ = other;
@@ -1662,6 +1676,7 @@ Feature::Context Dispatcher::ClassifyJavaScriptContext(
     const blink::WebSecurityOrigin& origin) {
   DCHECK_GE(extension_group, 0);
   if (extension_group == EXTENSION_GROUP_CONTENT_SCRIPTS) {
+    LOG(INFO) << "first return";
     return extension ?  // TODO(kalman): when does this happen?
         Feature::CONTENT_SCRIPT_CONTEXT : Feature::UNSPECIFIED_CONTEXT;
   }
@@ -1674,9 +1689,15 @@ Feature::Context Dispatcher::ClassifyJavaScriptContext(
   //    before the SecurityContext is updated with the sandbox flags (after
   //    reading the CSP header), so the caller can't check if the context's
   //    security origin is unique yet.
-  if (IsSandboxedPage(url))
+  if (IsSandboxedPage(url)) {
+    LOG(INFO) << "second return";
     return Feature::WEB_PAGE_CONTEXT;
+  }
 
+  if (extension)
+    LOG(INFO) << "ClassifyJavaScriptContext id=" << extension->id();
+  else
+    LOG(INFO) << "ClassifyJavaScriptContext id=null";
   if (extension && IsExtensionActive(extension->id())) {
     // |extension| is active in this process, but it could be either a true
     // extension process or within the extent of a hosted app. In the latter

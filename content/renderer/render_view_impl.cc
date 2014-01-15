@@ -1172,6 +1172,119 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
     IPC_MESSAGE_UNHANDLED(handled = RenderWidget::OnMessageReceived(message))
   IPC_END_MESSAGE_MAP()
 
+  IPC::Message* msg = const_cast<IPC::Message*>(&message);
+  std::string kind, name, l;
+  bool skip = false;
+#define CASE(KIND) case KIND: kind=#KIND; break
+  switch(IPC_MESSAGE_ID_CLASS(msg->type())) {
+    CASE(ViewMsgStart);
+    CASE(ChromeMsgStart);
+    CASE(ExtensionMsgStart);
+    CASE(VisitedLinkMsgStart);
+    CASE(ChildProcessMsgStart);
+    CASE(AutofillMsgStart);
+    CASE(PrintMsgStart);
+    CASE(SafeBrowsingMsgStart);
+    CASE(ImageMsgStart);
+    CASE(ResourceMsgStart);
+  }
+#undef CASE
+#define CASE(TYPE) case TYPE::ID: name = #TYPE; break
+#define SKIP(TYPE) case TYPE::ID: skip=true; break
+  switch(msg->type()){
+    CASE(InputMsg_Copy);
+    CASE(InputMsg_Cut);
+    CASE(InputMsg_Delete);
+    CASE(InputMsg_ExecuteEditCommand);
+    CASE(InputMsg_MoveCaret);
+    CASE(InputMsg_Paste);
+    CASE(InputMsg_PasteAndMatchStyle);
+    CASE(InputMsg_Redo);
+    CASE(InputMsg_Replace);
+    CASE(InputMsg_ReplaceMisspelling);
+    CASE(InputMsg_ScrollFocusedEditableNodeIntoRect);
+    CASE(InputMsg_SelectAll);
+    CASE(InputMsg_SelectRange);
+    CASE(InputMsg_SetEditCommandsForNextKeyEvent);
+    CASE(InputMsg_Undo);
+    CASE(InputMsg_Unselect);
+    CASE(ViewMsg_Navigate);
+    CASE(ViewMsg_Stop);
+    CASE(ViewMsg_ReloadFrame);
+    CASE(ViewMsg_SetName);
+    CASE(ViewMsg_SetEditableSelectionOffsets);
+    CASE(ViewMsg_SetCompositionFromExistingText);
+    CASE(ViewMsg_ExtendSelectionAndDelete);
+    CASE(ViewMsg_CopyImageAt);
+    CASE(ViewMsg_Find);
+    CASE(ViewMsg_StopFinding);
+    CASE(ViewMsg_Zoom);
+    CASE(ViewMsg_SetZoomLevel);
+    CASE(ViewMsg_ZoomFactor);
+    CASE(ViewMsg_SetZoomLevelForLoadingURL);
+    CASE(ViewMsg_SetPageEncoding);
+    CASE(ViewMsg_ResetPageEncodingToDefault);
+    CASE(ViewMsg_ScriptEvalRequest);
+    CASE(ViewMsg_PostMessageEvent);
+    CASE(ViewMsg_CSSInsertRequest);
+    CASE(DragMsg_TargetDragEnter);
+    CASE(DragMsg_TargetDragOver);
+    CASE(DragMsg_TargetDragLeave);
+    CASE(DragMsg_TargetDrop);
+    CASE(DragMsg_SourceEndedOrMoved);
+    CASE(DragMsg_SourceSystemDragEnded);
+    CASE(ViewMsg_AllowBindings);
+    CASE(ViewMsg_SetInitialFocus);
+    CASE(ViewMsg_UpdateTargetURL_ACK);
+    CASE(ViewMsg_UpdateWebPreferences);
+    CASE(ViewMsg_TimezoneChange);
+    CASE(ViewMsg_SetAltErrorPageURL);
+    CASE(ViewMsg_EnumerateDirectoryResponse);
+    CASE(ViewMsg_RunFileChooserResponse);
+    CASE(ViewMsg_ShouldClose);
+    CASE(ViewMsg_SuppressDialogsUntilSwapOut);
+    CASE(ViewMsg_SwapOut);
+    CASE(ViewMsg_ClosePage);
+    CASE(ViewMsg_ThemeChanged);
+    CASE(ViewMsg_MoveOrResizeStarted);
+    CASE(ViewMsg_ClearFocusedNode);
+    CASE(ViewMsg_SetBackground);
+    CASE(ViewMsg_EnablePreferredSizeChangedMode);
+    CASE(ViewMsg_EnableAutoResize);
+    CASE(ViewMsg_DisableAutoResize);
+    CASE(ViewMsg_DisableScrollbarsForSmallWindows);
+    CASE(ViewMsg_SetRendererPrefs);
+    CASE(ViewMsg_MediaPlayerActionAt);
+    CASE(ViewMsg_OrientationChangeEvent);
+    CASE(ViewMsg_PluginActionAt);
+    CASE(ViewMsg_SetActive);
+    CASE(ViewMsg_CustomContextMenuAction);
+    CASE(ViewMsg_GetAllSavableResourceLinksForCurrentPage);
+    CASE(ViewMsg_GetSerializedHtmlDataForCurrentPageWithLocalLinks);
+    CASE(ViewMsg_ContextMenuClosed);
+    CASE(ViewMsg_ShowContextMenu);
+    CASE(ViewMsg_SetHistoryLengthAndPrune);
+    CASE(ViewMsg_EnableViewSourceMode);
+    CASE(ViewMsg_SetAccessibilityMode);
+    CASE(ViewMsg_DisownOpener);
+    CASE(ViewMsg_ReleaseDisambiguationPopupDIB);
+    CASE(ViewMsg_WindowSnapshotCompleted);
+  }
+#undef CASE
+#undef SKIP
+  if (skip)
+    ;
+  else if (!name.empty())
+    LOG(WARNING) << name << " to " << getpid() << " = pid, " << "GetID()" << '/' << msg->routing_id();
+  else if (!kind.empty()) {
+    LOG(WARNING) << kind << '/' << IPC_MESSAGE_ID_LINE(msg->type()) << "(" << msg->msg_log() << ") to "
+                 << getpid() << " = pid, " << "GetID()" << '/' << msg->routing_id();
+  } else {
+    LOG(WARNING) << IPC_MESSAGE_ID_CLASS(msg->type()) << '/'
+                 << IPC_MESSAGE_ID_LINE(msg->type()) << "(" << msg->msg_log() << ") to " << getpid() << " = pid, " << "GetID()" << '/'
+                 << msg->routing_id();
+  }
+
   if (!msg_is_ok) {
     // The message had a handler, but its deserialization failed.
     // Kill the renderer to avoid potential spoofing attacks.
@@ -1182,8 +1295,33 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
 }
 
 void RenderViewImpl::OnNavigate(const FrameMsg_Navigate_Params& params) {
-  LOG(WARNING) << "RenderViewImpl::OnNavigate('" << params.url.spec() << "')";
   FOR_EACH_OBSERVER(RenderViewObserver, observers_, Navigate(params.url));
+  LOG(WARNING) << "(dispatcher.cc) RenderViewImpl::OnNavigate('" << params.url.spec() << "')";
+  LOG(INFO) << "params.page_id = " << params.page_id; // int32
+  LOG(INFO) << "params.pending_history_list_offset = " << params.pending_history_list_offset; // int
+  LOG(INFO) << "params.current_history_list_offset = " << params.current_history_list_offset; // int
+  LOG(INFO) << "params.current_history_list_length = " << params.current_history_list_length; // int
+  LOG(INFO) << "params.should_clear_history_list = " << params.should_clear_history_list; // bool
+  LOG(INFO) << "params.url.spec() = " << params.url.spec(); // GURL
+  LOG(INFO) << "params.base_url_for_data_url.spec() = " << params.base_url_for_data_url.spec(); // GURL
+  LOG(INFO) << "params.history_url_for_data_url.spec() = " << params.history_url_for_data_url.spec(); // GURL
+  //LOG(INFO) << "params.referrer = " << params.referrer; // content::Referrer
+  //LOG(INFO) << "params.redirects = " << params.redirects; // std::vector<GURL>
+  LOG(INFO) << "params.transition = " << params.transition; // content::PageTransition
+  LOG(INFO) << "params.should_replace_current_entry = " << params.should_replace_current_entry; // bool
+  //LOG(INFO) << "params.page_state = " << params.page_state; // content::PageState
+  LOG(INFO) << "params.navigation_type = " << params.navigation_type; // ViewMsg_Navigate_Type::Value
+  //LOG(INFO) << "params.request_time = " << params.request_time; // base::Time
+  LOG(INFO) << "params.extra_headers = " << params.extra_headers; // std::string
+  LOG(INFO) << "params.transferred_request_child_id = " << params.transferred_request_child_id; // int
+  LOG(INFO) << "params.transferred_request_request_id = " << params.transferred_request_request_id; // int
+  LOG(INFO) << "params.allow_download = " << params.allow_download; // bool
+  LOG(INFO) << "params.is_overriding_user_agent = " << params.is_overriding_user_agent; // bool
+  LOG(INFO) << "params.is_post = " << params.is_post; // bool
+  //LOG(INFO) << "params.browser_initiated_post_data = " << params.browser_initiated_post_data; // std::vector<unsigned char>
+  LOG(INFO) << "params.can_load_local_resources = " << params.can_load_local_resources; // bool
+  LOG(INFO) << "params.frame_to_navigate = " << params.frame_to_navigate; // std::string
+  //LOG(INFO) << "params.browser_navigation_start = " << params.browser_navigation_start; // base::TimeTicks
 }
 
 bool RenderViewImpl::IsBackForwardToStaleEntry(

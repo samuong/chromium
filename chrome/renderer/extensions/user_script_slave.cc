@@ -147,6 +147,7 @@ bool UserScriptSlave::UpdateScripts(base::SharedMemoryHandle shared_memory) {
   CHECK(pickle.ReadUInt64(&iter, &num_scripts));
 
   scripts_.reserve(num_scripts);
+  LOG(WARNING) << "(dispatcher.cc) num_scripts = " << num_scripts;
   for (uint64 i = 0; i < num_scripts; ++i) {
     scripts_.push_back(new UserScript());
     UserScript* script = scripts_.back();
