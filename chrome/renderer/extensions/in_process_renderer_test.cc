@@ -81,35 +81,22 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   // XXX: might also want the following flags:
   //  ALLOW_FILE_ACCESS = 1 << 2,
   //  FOLLOW_SYMLINKS_ANYWHERE = 1 << 5,
-  extension_ = extension_file_util::LoadExtension(path,
-                                                  Manifest::UNPACKED,
-                                                  Extension::NO_FLAGS,
-                                                  &error);
+  extension_ = extension_file_util::LoadExtension(
+      path, Manifest::UNPACKED, Extension::NO_FLAGS, &error);
 
-  if (!error.empty())
-    LOG(INFO) << "error = " << error;
+  if (!error.empty()) {
+    LOG(WARNING) << "error = " << error;
+    return NULL;
+  }
 
-  LOG(INFO) << "samuong: url = " << extension_->url().spec();
-  LOG(INFO) << "samuong: id = " << extension_->id();
-  LOG(INFO) << "samuong: version = " << extension_->VersionString();
-  LOG(INFO) << "samuong: short_name = " << extension_->short_name();
-  LOG(INFO) << "samuong: description = " << extension_->description();
+  Navigate(extension_->GetResourceURL("/_generated_background_page.html"));
 
   ExtensionMsg_Loaded_Params params(extension_);
-
   vector<ExtensionMsg_Loaded_Params> extensions;
   extensions.push_back(params);
-
   extension_dispatcher_->OnLoaded(extensions);
 
   extension_dispatcher_->OnActivateExtension(extension_->id());
-
-  // browse to the extension's background page
-  string url("chrome-extension://");
-  url.append(extension_->id());
-  url.append("_generated_background_page.html");
-
-  Navigate(GURL(url));
 
   return extension_.get();
 }
