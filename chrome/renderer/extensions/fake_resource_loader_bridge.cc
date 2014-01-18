@@ -39,7 +39,7 @@ bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
   } else if (url_.SchemeIsFile()) {
     LOG(INFO) << "scheme is file";
   } else {
-    LOG(INFO) << "scheme is something else";
+    LOG(INFO) << "scheme is something else: " << url_.scheme();
   }
   return false;
 }
