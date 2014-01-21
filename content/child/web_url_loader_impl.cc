@@ -315,11 +315,10 @@ void WebURLLoaderImpl::Context::Start(const WebURLRequest& request,
 
   request_ = request;  // Save the request.
 
-  LOG(INFO) << "samuong: WebURLLoaderImpl::Context::Start url = " << request.url();
+  LOG(INFO) << "samuong: WebURLLoaderImpl::Context::Start url = "
+            << request.url();
 
   GURL url = request.url();
-  LOG(INFO) << "samuong: url.SchemeIs('data') = " << url.SchemeIs("data");
-  LOG(INFO) << "samuong: CanHandleDataURL(url) = " << CanHandleDataURL(url);
 
   if (url.SchemeIs("data") && CanHandleDataURL(url)) {
     LOG(INFO) << "samuong: url scheme is data and can handle data url";
