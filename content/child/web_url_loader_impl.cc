@@ -471,6 +471,7 @@ void WebURLLoaderImpl::Context::Start(const WebURLRequest& request,
 }
 
 void WebURLLoaderImpl::Context::OnUploadProgress(uint64 position, uint64 size) {
+  LOG(INFO) << "Peer::OnUploadProgress(" << position << ", " << size << ");";
   if (client_)
     client_->didSendData(loader_, position, size);
 }
@@ -480,6 +481,7 @@ bool WebURLLoaderImpl::Context::OnReceivedRedirect(
     const ResourceResponseInfo& info,
     bool* has_new_first_party_for_cookies,
     GURL* new_first_party_for_cookies) {
+  LOG(INFO) << "Peer::OnReceivedRedirect(" << new_url.spec() << ");";
   if (!client_)
     return false;
 
@@ -525,6 +527,12 @@ bool WebURLLoaderImpl::Context::OnReceivedRedirect(
 
 void WebURLLoaderImpl::Context::OnReceivedResponse(
     const ResourceResponseInfo& info) {
+  LOG(INFO) << "Peer::OnReceivedResponse();";
+  LOG(INFO) << "info: raw_headers: " << info.headers->raw_headers();
+  LOG(INFO) << "info: mime_type: " << info.mime_type;
+  LOG(INFO) << "info: charset: " << info.charset;
+  LOG(INFO) << "info: appcache_manifest_url.spec(): " << info.appcache_manifest_url.spec();
+
   if (!client_)
     return;
 
@@ -581,6 +589,9 @@ void WebURLLoaderImpl::Context::OnReceivedResponse(
 
 void WebURLLoaderImpl::Context::OnDownloadedData(int len,
                                                  int encoded_data_length) {
+  LOG(INFO) << "Peer::OnDownloadedDdata("
+            << len << ", "
+            << encoded_data_length << ");";
   if (client_)
     client_->didDownloadData(loader_, len, encoded_data_length);
 }
@@ -588,6 +599,10 @@ void WebURLLoaderImpl::Context::OnDownloadedData(int len,
 void WebURLLoaderImpl::Context::OnReceivedData(const char* data,
                                                int data_length,
                                                int encoded_data_length) {
+  LOG(INFO) << "Peer::OnReceivedData(data='"
+            << data << "', "
+            << data_length << ", "
+            << encoded_data_length << ");";
   if (!client_)
     return;
 
@@ -606,6 +621,7 @@ void WebURLLoaderImpl::Context::OnReceivedData(const char* data,
 
 void WebURLLoaderImpl::Context::OnReceivedCachedMetadata(
     const char* data, int len) {
+  LOG(INFO) << "Peer::OnReceivedCachedMetadata(" << len << ");";
   if (client_)
     client_->didReceiveCachedMetadata(loader_, data, len);
 }
@@ -617,6 +633,13 @@ void WebURLLoaderImpl::Context::OnCompletedRequest(
     const std::string& security_info,
     const base::TimeTicks& completion_time,
     int64 total_transfer_size) {
+  LOG(INFO) << "Peer::OnCompletedRequest("
+            << error_code << ", "
+            << was_ignored_by_handler << ", '"
+            << stale_copy_in_cache << ", "
+            << security_info << "', "
+            << completion_time.ToInternalValue() << ","
+            << total_transfer_size << ");";
   if (ftp_listing_delegate_) {
     ftp_listing_delegate_->OnCompletedRequest();
     ftp_listing_delegate_.reset(NULL);

@@ -803,6 +803,7 @@ void Dispatcher::AddOrRemoveBindingsForContext(ScriptContext* context) {
 
   // TODO(kalman): Make the bindings registration have zero overhead then run
   // the same code regardless of context type.
+  LOG(INFO) << "samuong: context_type = " << context->context_type();
   switch (context->context_type()) {
     case Feature::UNSPECIFIED_CONTEXT:
     case Feature::WEB_PAGE_CONTEXT:
@@ -1380,13 +1381,17 @@ std::string Dispatcher::GetExtensionID(const WebFrame* frame, int world_id) {
 }
 
 bool Dispatcher::IsWithinPlatformApp() {
-  LOG(INFO) << "IsWithinPlatformApp()";
+  LOG(INFO) << "IsWithinPlatformApp() " << active_extension_ids_.size();
   for (std::set<std::string>::iterator iter = active_extension_ids_.begin();
        iter != active_extension_ids_.end(); ++iter) {
     const Extension* extension = extensions_.GetByID(*iter);
-    if (extension && extension->is_platform_app())
+    LOG(INFO) << "samuong: extension id " << *iter;
+    if (extension && extension->is_platform_app()) {
+      LOG(INFO) << "samuong: return true";
       return true;
+    }
   }
+  LOG(INFO) << "samuong: return false";
   return false;
 }
 
