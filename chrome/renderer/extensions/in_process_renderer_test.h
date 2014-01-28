@@ -26,8 +26,8 @@ public:
   extensions::Extension* LoadExtension(const base::FilePath& path);
 
 protected:
-  scoped_refptr<extensions::Extension> extension_;
   scoped_ptr<FakeWebKitPlatformSupport> fake_webkit_platform_support_;
+  scoped_ptr<std::map<std::string, extensions::Extension*> > extensions_;
 
   virtual void SetUp() OVERRIDE;
   virtual void TearDown() OVERRIDE;

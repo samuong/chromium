@@ -33,9 +33,11 @@ class FakeResourceLoaderBridge : public webkit_glue::ResourceLoaderBridge {
       webkit_glue::ResourceLoaderBridge::SyncLoadResponse* response) OVERRIDE;
 
  private:
+  webkit_glue::ResourceLoaderBridge::Peer* peer_;
+
+  // XXX: just hold on to the RequestInfo object instead?
   std::string method_;
   GURL url_;
-  ResourceLoaderBridge::Peer* peer_;
 };
 
 #endif

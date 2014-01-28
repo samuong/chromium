@@ -7,13 +7,15 @@
 #include <vector>
 
 #include "chrome/browser/extensions/extension_function_dispatcher.h"
+#include "chrome/common/chrome_version_info.h"
 #include "chrome/common/extensions/extension_file_util.h"
 #include "chrome/common/extensions/extension_messages.h"
-#include "chrome/common/chrome_version_info.h"
 #include "chrome/renderer/extensions/dispatcher.h"
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
+#include "content/public/common/url_constants.h"
 #include "content/public/renderer/render_thread.h"
 #include "content/public/renderer/render_view.h"
+#include "extensions/common/constants.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/manifest.h"
 #include "third_party/WebKit/public/platform/Platform.h"
@@ -81,7 +83,10 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   // XXX: might also want the following flags:
   //  ALLOW_FILE_ACCESS = 1 << 2,
   //  FOLLOW_SYMLINKS_ANYWHERE = 1 << 5,
-  extension_ = extension_file_util::LoadExtension(
+  //scoped_refptr<Extension> extension
+  //Extension* extension
+  scoped_refptr<Extension> extension
+  = extension_file_util::LoadExtension(
       path, Manifest::UNPACKED, Extension::NO_FLAGS, &error);
 
   if (!error.empty()) {
@@ -89,16 +94,33 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
     return NULL;
   }
 
-  Navigate(extension_->GetResourceURL("/_generated_background_page.html"));
+  // XXX: load the chrome-extension:// url, or the file:// url?
+  // the first requires the resource loader to have access to all extensions
+  // the second might make it difficult to access generated pages
+  // might not need to have a concept of loading extensions, so could just make
+  // all pages load with the blessed webpage context?
+  // - not possible without modifying extensions::Dispatcher
+  //
+  //Navigate(extension_->GetResourceURL("/_generated_background_page.html"));
+  //LOG(INFO) << "samuong: path = " << extension->path().value();
+  //Navigate(GURL(Extension->path().value()));
 
-  ExtensionMsg_Loaded_Params params(extension_);
+  extension_dispatcher_->OnActivateExtension(extension->id());
+
+  std::string url;
+  url.append(extensions::kExtensionScheme);
+  url.append(content::kStandardSchemeSeparator);
+  url.append(extension->id());
+  url.append("/");
+  url.append(extensions::kGeneratedBackgroundPageFilename);
+  Navigate(GURL(url));
+
+  ExtensionMsg_Loaded_Params params(extension);
   vector<ExtensionMsg_Loaded_Params> extensions;
   extensions.push_back(params);
   extension_dispatcher_->OnLoaded(extensions);
 
-  extension_dispatcher_->OnActivateExtension(extension_->id());
-
-  return extension_.get();
+  return extension;
 }
 
 void InProcessRendererTest::TearDown() {
