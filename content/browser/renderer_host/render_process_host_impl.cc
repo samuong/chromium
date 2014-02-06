@@ -1492,14 +1492,12 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_UpdateScreenRects_ACK);
     CASE(ViewHostMsg_RequestMove);
     CASE(ViewHostMsg_FrameNavigate);
-    CASE(ViewHostMsg_ContextMenu);
     CASE(ViewHostMsg_ShowPopup);
     CASE(ViewHostMsg_ScriptEvalResponse);
     CASE(ViewHostMsg_Find_Reply);
     CASE(ViewHostMsg_ShouldClose_ACK);
     CASE(ViewHostMsg_SwapOut_ACK);
     CASE(ViewHostMsg_ClosePage_ACK);
-    CASE(ViewHostMsg_MediaNotification);
     CASE(ViewHostMsg_UpdateState);
     CASE(ViewHostMsg_DocumentLoadedInFrame);
     CASE(ViewHostMsg_DidFinishLoad);
@@ -1516,7 +1514,6 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_DidDisplayInsecureContent);
     CASE(ViewHostMsg_DidRunInsecureContent);
     CASE(ViewHostMsg_DidFailLoadWithError);
-    CASE(ViewHostMsg_DidFailProvisionalLoadWithError);
     CASE(ViewHostMsg_PaintAtSize_ACK);
     CASE(ViewHostMsg_UpdateRect);
     CASE(ViewHostMsg_UpdateIsDelayed);
@@ -1564,7 +1561,6 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_TextInputStateChanged);
     CASE(ViewHostMsg_ImeCancelComposition);
     CASE(ViewHostMsg_AddMessageToConsole);
-    CASE(ViewHostMsg_DidRedirectProvisionalLoad);
     CASE(ViewHostMsg_DidZoomURL);
     CASE(ViewHostMsg_UpdateZoomLimits);
     CASE(ViewHostMsg_SuddenTerminationChanged);
