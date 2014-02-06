@@ -1238,7 +1238,6 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
     CASE(ViewMsg_UpdateTargetURL_ACK);
     CASE(ViewMsg_UpdateWebPreferences);
     CASE(ViewMsg_TimezoneChange);
-    CASE(ViewMsg_SetAltErrorPageURL);
     CASE(ViewMsg_EnumerateDirectoryResponse);
     CASE(ViewMsg_RunFileChooserResponse);
     CASE(ViewMsg_ShouldClose);
@@ -1258,10 +1257,8 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
     CASE(ViewMsg_OrientationChangeEvent);
     CASE(ViewMsg_PluginActionAt);
     CASE(ViewMsg_SetActive);
-    CASE(ViewMsg_CustomContextMenuAction);
     CASE(ViewMsg_GetAllSavableResourceLinksForCurrentPage);
     CASE(ViewMsg_GetSerializedHtmlDataForCurrentPageWithLocalLinks);
-    CASE(ViewMsg_ContextMenuClosed);
     CASE(ViewMsg_ShowContextMenu);
     CASE(ViewMsg_SetHistoryLengthAndPrune);
     CASE(ViewMsg_EnableViewSourceMode);
