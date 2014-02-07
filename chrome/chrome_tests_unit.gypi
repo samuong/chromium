@@ -2774,6 +2774,84 @@
         }],
       ],
     },
+    {
+      'target_name': 'renderer_tests',
+      'type': '<(gtest_target_type)',
+      'dependencies': [
+        # Unit tests should only depend on:
+        # 1) everything that the chrome binaries depend on:
+        '<@(chromium_browser_dependencies)',
+        '<@(chromium_child_dependencies)',
+        # 2) test-specific support libraries:
+        '../base/base.gyp:test_support_base',
+        '../content/content.gyp:content_app_both',
+        '../net/net.gyp:net',
+        '../net/net.gyp:net_test_support',
+        '../rlz/rlz.gyp:test_support_rlz',
+        '../sync/sync.gyp:test_support_sync_api',
+        '../sync/sync.gyp:test_support_sync_core',
+        '../sync/sync.gyp:test_support_sync_internal_api',
+        '../sync/sync.gyp:test_support_sync_notifier',
+        '../testing/gmock.gyp:gmock',
+        '../testing/gtest.gyp:gtest',
+        'test_support_common',
+        'test_support_unit',
+        # 3) anything tests directly depend on
+        '../courgette/courgette.gyp:courgette_lib',
+        '../google_apis/google_apis.gyp:google_apis',
+        '../skia/skia.gyp:skia',
+        '../third_party/cacheinvalidation/cacheinvalidation.gyp:cacheinvalidation',
+        '../third_party/icu/icu.gyp:icui18n',
+        '../third_party/icu/icu.gyp:icuuc',
+        '../third_party/libxml/libxml.gyp:libxml',
+        '../ui/resources/ui_resources.gyp:ui_resources',
+        '../ui/ui_unittests.gyp:ui_test_support',
+        'chrome_resources.gyp:chrome_resources',
+        'chrome_resources.gyp:chrome_strings',
+      ],
+      'include_dirs': [
+        '..',
+      ],
+      'msvs_settings': {
+        'VCLinkerTool': {
+          'conditions': [
+            ['incremental_chrome_dll==1', {
+              'UseLibraryDependencyInputs': "true",
+            }],
+          ],
+        },
+      },
+      'variables': {
+        'win_use_external_manifest': 1,
+      },
+      'sources': [
+        'browser/extensions/test_extension_dir.cc',
+      ],
+      'conditions': [
+        ['OS=="win" and component!="shared_library"', {
+          # Unit_tests pdb files can get too big when incremental linking is
+          # on, disabling for this target.
+          'configurations': {
+            'Debug': {
+              'msvs_settings': {
+                'VCLinkerTool': {
+                  'LinkIncremental': '<(msvs_debug_link_nonincremental)',
+                },
+              },
+            },
+          },
+        }],
+        ['os_posix == 1 and OS != "mac" and OS != "android" and OS != "ios"', {
+          'conditions': [
+            ['linux_use_tcmalloc == 1', {
+              'dependencies': [
+                '../base/allocator/allocator.gyp:allocator',
+              ],
+            }],
+          ],
+        }]
+      ],
+    }
   ],
 
   'conditions': [
