@@ -2825,12 +2825,15 @@
         'win_use_external_manifest': 1,
       },
       'sources': [
+        '../components/autofill/content/renderer/test_password_autofill_agent.cc',
+        '../components/autofill/content/renderer/test_password_generation_agent.cc',
         'browser/extensions/api/declarative_content/declarative_content_unittest.cc',
         'browser/extensions/test_extension_dir.cc',
         'renderer/extensions/fake_resource_loader_bridge.cc',
         'renderer/extensions/fake_webkit_platform_support.cc',
         'renderer/extensions/in_process_renderer_test.cc',
         'renderer/extensions/in_process_renderer_test_unittest.cc',
+        'test/base/chrome_render_view_test.cc',
       ],
       'conditions': [
         ['OS=="win" and component!="shared_library"', {
