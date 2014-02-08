@@ -6,6 +6,7 @@
 
 #include "base/files/scoped_temp_dir.h"
 #include "base/strings/utf_string_conversions.h"
+#include "chrome/browser/extensions/test_extension_dir.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/WebKit/public/platform/WebURLRequest.h"
 
@@ -91,11 +92,10 @@ TEST_F(InProcessRendererTestTest, LoadFileURL) {
   EXPECT_TRUE(doesnt_exist.IsEmpty());
 }
 
-/*
 TEST_F(InProcessRendererTestTest, LoadExtension) {
-  //TestExtensionDir ext_dir_;
+  TestExtensionDir ext_dir_;
 
-const char kManifest[] =
+  const char kManifest[] =
     "{\n"
     "  \"name\": \"Extension unit test test\",\n"
     "  \"version\": \"0.1\",\n"
@@ -105,22 +105,23 @@ const char kManifest[] =
     "  \"page_action\": {}\n"
     "}\n";
 
-const char kBackgroundJs[] =
+  const char kBackgroundJs[] =
     "chrome.runtime.getPlatformInfo(function(platformInfo) {"
     "  console.log(JSON.stringify(platformInfo));"
     "}";
 
-//  ext_dir_.WriteManifest(kManifest);
-//  ext_dir_.WriteFile(FILE_PATH_LITERAL("background.js"), kBackgroundJs);
-//  const Extension* extension = LoadExtension(ext_dir_.unpacked_path());
-//  ASSERT_TRUE(extension != NULL);
+  ext_dir_.WriteManifest(kManifest);
+  ext_dir_.WriteFile(FILE_PATH_LITERAL("background.js"), kBackgroundJs);
+  /*
+  const Extension* extension = LoadExtension(ext_dir_.unpacked_path());
+  ASSERT_TRUE(extension != NULL);
 
   int result = 0;
   const string16& script = ASCIIToUTF16("chrome.app.window.current().getBounds().height");
   EXPECT_TRUE(ExecuteJavaScriptAndReturnIntValue(script, &result));
   std::cout << "=====> script = " << script << std::endl;
   std::cout << "=====> result = " << result << std::endl;
+  */
 }
-*/
 
 }
