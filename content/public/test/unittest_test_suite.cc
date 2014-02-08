@@ -32,18 +32,23 @@ class UnitTestTestSuite::UnitTestWebKitPlatformSupport
 };
 #endif  // !OS_IOS
 
+// XXX: need to comment out calls to blink::initialize and blink::shutdown,
+// because this is handled by RenderViewTest. This makes InProcessRendererTest
+// incompatible with UnitTestTestSuite, so perhaps I need to move this into a
+// separate target outside of unit_tests.
+
 UnitTestTestSuite::UnitTestTestSuite(base::TestSuite* test_suite)
     : test_suite_(test_suite) {
   DCHECK(test_suite);
 #if !defined(OS_IOS)
-  webkit_platform_support_.reset(new UnitTestWebKitPlatformSupport);
-  blink::initialize(webkit_platform_support_.get());
+  //webkit_platform_support_.reset(new UnitTestWebKitPlatformSupport);
+  //blink::initialize(webkit_platform_support_.get());
 #endif
 }
 
 UnitTestTestSuite::~UnitTestTestSuite() {
 #if !defined(OS_IOS)
-  blink::shutdown();
+  //blink::shutdown();
 #endif
 }
 

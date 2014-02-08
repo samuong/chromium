@@ -2826,6 +2826,8 @@
       },
       'sources': [
         'browser/extensions/test_extension_dir.cc',
+        'renderer/extensions/in_process_renderer_test.cc',
+        'renderer/extensions/in_process_renderer_test_unittest.cc',
       ],
       'conditions': [
         ['OS=="win" and component!="shared_library"', {
