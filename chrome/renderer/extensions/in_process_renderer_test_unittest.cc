@@ -38,8 +38,7 @@ const char kBackgroundJs[] =
 
 class InProcessRendererTestTest : public InProcessRendererTest {
  public:
-  InProcessRendererTestTest();
-  virtual ~InProcessRendererTestTest();
+  InProcessRendererTestTest(); virtual ~InProcessRendererTestTest();
 
  protected:
   virtual void SetUp() OVERRIDE;
@@ -48,7 +47,8 @@ class InProcessRendererTestTest : public InProcessRendererTest {
   //TestExtensionDir ext_dir_;
 };
 
-InProcessRendererTestTest::InProcessRendererTestTest() : InProcessRendererTest() {
+InProcessRendererTestTest::InProcessRendererTestTest()
+  : InProcessRendererTest() {
 }
 
 InProcessRendererTestTest::~InProcessRendererTestTest() {

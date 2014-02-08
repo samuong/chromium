@@ -5,6 +5,10 @@
 #ifndef CHROME_RENDERER_EXTENSIONS_FAKE_RESOURCE_LOADER_BRIDGE_H_
 #define CHROME_RENDERER_EXTENSIONS_FAKE_RESOURCE_LOADER_BRIDGE_H_
 
+#include <string>
+
+#include "content/common/resource_messages.h"
+#include "url/gurl.h"
 #include "webkit/child/resource_loader_bridge.h"
 
 class FakeResourceLoaderBridge : public webkit_glue::ResourceLoaderBridge {
@@ -27,6 +31,11 @@ class FakeResourceLoaderBridge : public webkit_glue::ResourceLoaderBridge {
 
   virtual void SyncLoad(
       webkit_glue::ResourceLoaderBridge::SyncLoadResponse* response) OVERRIDE;
+
+ private:
+  std::string method_;
+  GURL url_;
+  ResourceLoaderBridge::Peer* peer_;
 };
 
 #endif
