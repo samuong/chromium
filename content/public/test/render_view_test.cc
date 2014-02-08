@@ -114,6 +114,23 @@ bool RenderViewTest::ExecuteJavaScriptAndReturnIntValue(
   return true;
 }
 
+bool RenderViewTest::ExecuteJavaScriptAndReturnStringValue(
+    const base::string16& script,
+    std::string* string_result) {
+  v8::HandleScope handle_scope(v8::Isolate::GetCurrent());
+  v8::Handle<v8::Value> result =
+      GetMainFrame()->executeScriptAndReturnValue(WebScriptSource(script));
+  if (result.IsEmpty() || !result->IsString())
+    return false;
+
+  if (string_result) {
+    v8::String::Utf8Value utf8_value(result->ToString());
+    *string_result = std::string(*utf8_value);
+  }
+
+  return true;
+}
+
 void RenderViewTest::LoadHTML(const char* html) {
   std::string url_str = "data:text/html;charset=utf-8,";
   url_str.append(html);

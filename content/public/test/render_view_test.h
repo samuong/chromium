@@ -72,6 +72,13 @@ class RenderViewTest : public testing::Test {
   bool ExecuteJavaScriptAndReturnIntValue(const base::string16& script,
                                           int* result);
 
+  // Executes the given JavaScript and sets the string value it evaluates to in
+  // |result|.
+  // Returns true if the JavaScript was evaluated correctly to an string value,
+  // false otherwise.
+  bool ExecuteJavaScriptAndReturnStringValue(const base::string16& script,
+                                             std::string* result);
+
   // Loads the given HTML into the main frame as a data: URL and blocks until
   // the navigation is committed.
   void LoadHTML(const char* html);
