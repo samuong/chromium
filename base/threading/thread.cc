@@ -76,6 +76,7 @@ Thread::Thread(const std::string& name)
       message_loop_(NULL),
       thread_id_(kInvalidThreadId),
       name_(name) {
+  LOG(INFO) << "samuong: Thread::Thread(name = " << name << ");";
 }
 
 Thread::~Thread() {
@@ -97,6 +98,8 @@ bool Thread::StartWithOptions(const Options& options) {
   DCHECK((com_status_ != STA) ||
       (options.message_loop_type == MessageLoop::TYPE_UI));
 #endif
+
+  LOG(INFO) << "samuong: Thread " << name_ << " started";
 
   SetThreadWasQuitProperly(false);
 
