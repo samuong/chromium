@@ -9,8 +9,11 @@
 #include "chrome/browser/extensions/extension_function_dispatcher.h"
 #include "chrome/common/extensions/extension_file_util.h"
 #include "chrome/common/extensions/extension_messages.h"
+#include "chrome/renderer/extensions/dispatcher.h"
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
 #include "content/public/renderer/render_thread.h"
+#include "content/public/renderer/render_view.h"
+#include "content/renderer/render_view_impl.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/manifest.h"
 #include "third_party/WebKit/public/platform/Platform.h"
@@ -22,7 +25,7 @@ using extension_file_util::LoadExtension;
 using extensions::Dispatcher;
 using extensions::Extension;
 using extensions::Manifest;
-
+using std::string;
 using std::vector;
 
 InProcessRendererTest::InProcessRendererTest() : ChromeRenderViewTest() {
@@ -30,15 +33,15 @@ InProcessRendererTest::InProcessRendererTest() : ChromeRenderViewTest() {
 
 InProcessRendererTest::~InProcessRendererTest() { }
 
-void InProcessRendererTest::LoadUnpackedExtension(const base::FilePath& path) {
-  LOG(INFO) << "LoadUnpackedExtension(" << path.value() << ");";
+Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
+  LOG(INFO) << "LoadExtension(" << path.value() << ");";
 
   std::string error;
 
   // XXX: might also want the following flags:
   //  ALLOW_FILE_ACCESS = 1 << 2,
   //  FOLLOW_SYMLINKS_ANYWHERE = 1 << 5,
-  scoped_refptr<Extension> extension =
+  Extension* extension =
       LoadExtension(path, Manifest::UNPACKED, Extension::NO_FLAGS, &error);
 
   if (!error.empty())
@@ -62,6 +65,18 @@ void InProcessRendererTest::LoadUnpackedExtension(const base::FilePath& path) {
   extension_dispatcher_->OnSetFunctionNames(function_names);
 
   extension_dispatcher_->OnActivateExtension(extension->id());
+
+  return extension;
+}
+
+string InProcessRendererTest::ExecuteScriptInBackgroundPage(
+    const string& extension_id,
+    const string& script) {
+  // XXX: should we do something with the extension_id?
+  RenderViewImpl* impl = static_cast<RenderViewImpl*>(view_);
+  impl->OnScriptEvalRequest(base::string16(), script, 0, false);
+  LOG(WARNING) << "samuong: don't know what to return just yet...";
+  return string();
 }
 
 void InProcessRendererTest::SetUp() {

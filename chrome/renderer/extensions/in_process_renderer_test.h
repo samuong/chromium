@@ -5,11 +5,16 @@
 #ifndef CHROME_RENDERER_EXTENSIONS_IN_PROCESS_RENDERER_TEST_
 #define CHROME_RENDERER_EXTENSIONS_IN_PROCESS_RENDERER_TEST_
 
+#include <string>
+
 #include "base/memory/scoped_ptr.h"
-#include "chrome/renderer/extensions/dispatcher.h"
 #include "chrome/test/base/chrome_render_view_test.h"
 
 class FakeWebKitPlatformSupport;
+
+namespace extensions {
+  class Extension;
+}
 
 // XXX: maybe this should be moved to chrome/test/base?
 
@@ -18,7 +23,10 @@ public:
   InProcessRendererTest();
   virtual ~InProcessRendererTest();
 
-  void LoadUnpackedExtension(const base::FilePath& path);
+  extensions::Extension* LoadExtension(const base::FilePath& path);
+
+  std::string ExecuteScriptInBackgroundPage(const std::string& extension_id,
+                                            const std::string& script);
 
 protected:
   scoped_ptr<FakeWebKitPlatformSupport> fake_webkit_platform_support_;

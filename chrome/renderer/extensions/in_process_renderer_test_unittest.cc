@@ -2,11 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "chrome/renderer/extensions/in_process_renderer_test.h"
-
 #include "base/files/scoped_temp_dir.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/extensions/test_extension_dir.h"
+#include "chrome/common/chrome_version_info.h"
+#include "chrome/common/extensions/features/feature_channel.h"
+#include "chrome/renderer/extensions/in_process_renderer_test.h"
+#include "extensions/common/extension.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/WebKit/public/platform/WebURLRequest.h"
 
@@ -83,6 +85,9 @@ TEST_F(InProcessRendererTestTest, LoadFileURL) {
 TEST_F(InProcessRendererTestTest, LoadExtension) {
   TestExtensionDir extension_dir;
 
+  chrome::VersionInfo::Channel channel = extensions::GetCurrentChannel();
+  LOG(INFO) << "samuong: channel = " << channel;
+
   const char kManifest[] =
     "{\n"
     "  \"name\": \"Extension unit test test\",\n"
@@ -102,7 +107,7 @@ TEST_F(InProcessRendererTestTest, LoadExtension) {
   extension_dir.WriteManifest(kManifest);
   extension_dir.WriteFile(FILE_PATH_LITERAL("background.js"), kBackgroundJs);
 
-  LoadUnpackedExtension(extension_dir.unpacked_path());
+  LoadExtension(extension_dir.unpacked_path());
 
   // XXX: somehow this doesn't get to RequestSender::StartRequest(), so need to
   // figure out how the renderer invokes the browser process extension code
