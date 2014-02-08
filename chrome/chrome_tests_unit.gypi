@@ -2826,6 +2826,7 @@
       },
       'sources': [
         'browser/extensions/test_extension_dir.cc',
+        'renderer/extensions/fake_webkit_platform_support.cc',
         'renderer/extensions/in_process_renderer_test.cc',
         'renderer/extensions/in_process_renderer_test_unittest.cc',
       ],

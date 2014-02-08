@@ -5,7 +5,10 @@
 #ifndef CHROME_RENDERER_EXTENSIONS_IN_PROCESS_RENDERER_TEST_
 #define CHROME_RENDERER_EXTENSIONS_IN_PROCESS_RENDERER_TEST_
 
+#include "base/memory/scoped_ptr.h"
 #include "content/public/test/render_view_test.h"
+
+class FakeWebKitPlatformSupport;
 
 // XXX: maybe this should be moved to chrome/test/base?
 
@@ -15,6 +18,8 @@ public:
   virtual ~InProcessRendererTest();
 
 protected:
+  scoped_ptr<FakeWebKitPlatformSupport> fake_webkit_platform_support_;
+
   virtual void SetUp() OVERRIDE;
   virtual void TearDown() OVERRIDE;
 };
