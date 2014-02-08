@@ -82,6 +82,7 @@ void ContentWatcher::DidMatchCSS(
 
 void ContentWatcher::NotifyBrowserOfChange(
     blink::WebFrame* changed_frame) const {
+  LOG(WARNING) << "samuong: ContentWatcher::NotifyBrowserOfChange()";
   blink::WebFrame* const top_frame = changed_frame->top();
   const blink::WebSecurityOrigin top_origin =
       top_frame->document().securityOrigin();

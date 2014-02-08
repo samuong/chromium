@@ -65,6 +65,7 @@ class DOMOperationObserver : public NotificationObserver,
   }
 
   bool WaitAndGetResponse(std::string* response) WARN_UNUSED_RESULT {
+    LOG(INFO) << "samuong: DOMOperationObserver: WaitAndGetResponse";
     message_loop_runner_->Run();
     *response = response_;
     return did_respond_;

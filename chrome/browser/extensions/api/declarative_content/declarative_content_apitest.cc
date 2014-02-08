@@ -292,6 +292,7 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
   const Extension* extension = LoadExtension(ext_dir_.unpacked_path());
   ASSERT_TRUE(extension);
 
+  LOG(INFO) << "samuong: test 1";
   EXPECT_EQ("input[type=\"password\"]",
             ExecuteScriptInBackgroundPage(
                 extension->id(),
@@ -299,6 +300,7 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
                 "    {css: [\"input[type='password']\"]});\n"
                 "Return(psm.css);"));
 
+  LOG(INFO) << "samuong: test 2";
   EXPECT_THAT(ExecuteScriptInBackgroundPage(
                   extension->id(),
                   "try {\n"
@@ -308,6 +310,7 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
                   "  Return(e.message);\n"
                   "}\n"),
               testing::ContainsRegex("css.*Expected 'array'"));
+  LOG(INFO) << "samuong: test 3";
   EXPECT_THAT(ExecuteScriptInBackgroundPage(
                   extension->id(),
                   "try {\n"
@@ -317,6 +320,7 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
                   "  Return(e.message);\n"
                   "}\n"),
               testing::ContainsRegex("css\\.0.*Expected 'string'"));
+  LOG(INFO) << "samuong: test 4";
   EXPECT_THAT(ExecuteScriptInBackgroundPage(
                   extension->id(),
                   "try {\n"
@@ -327,6 +331,7 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
                   "  Return(e.message);\n"
                   "}\n"),
               testing::ContainsRegex("valid.*: input''$"));
+  LOG(INFO) << "samuong: test 5";
   EXPECT_THAT(ExecuteScriptInBackgroundPage(
                   extension->id(),
                   "try {\n"
@@ -337,6 +342,7 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
                   "  Return(e.message);\n"
                   "}\n"),
               testing::ContainsRegex("compound selector.*: div input$"));
+  LOG(INFO) << "samuong: test 6";
 }
 
 }  // namespace

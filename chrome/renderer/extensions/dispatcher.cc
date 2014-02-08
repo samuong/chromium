@@ -510,6 +510,60 @@ bool Dispatcher::OnControlMessageReceived(const IPC::Message& message) {
     IPC_MESSAGE_UNHANDLED(handled = false)
   IPC_END_MESSAGE_MAP()
 
+  std::string kind, name, l;
+  bool skip = false;
+#define CASE(KIND) case KIND: kind=#KIND; break
+  switch(IPC_MESSAGE_ID_CLASS(message.type())) {
+    CASE(ViewMsgStart);
+    CASE(ChromeMsgStart);
+    CASE(ExtensionMsgStart);
+    CASE(VisitedLinkMsgStart);
+    CASE(ChildProcessMsgStart);
+    CASE(AutofillMsgStart);
+    CASE(PrintMsgStart);
+    CASE(SafeBrowsingMsgStart);
+    CASE(ImageMsgStart);
+    CASE(ResourceMsgStart);
+  }
+#undef CASE
+#define CASE(TYPE) case TYPE::ID: name = #TYPE; break
+#define SKIP(TYPE) case TYPE::ID: skip=true; break
+  switch(message.type()){
+    CASE(ExtensionMsg_SetChannel);
+    CASE(ExtensionMsg_MessageInvoke);
+    CASE(ExtensionMsg_DispatchOnConnect);
+    CASE(ExtensionMsg_DeliverMessage);
+    CASE(ExtensionMsg_DispatchOnDisconnect);
+    CASE(ExtensionMsg_SetFunctionNames);
+    CASE(ExtensionMsg_SetSystemFont);
+    CASE(ExtensionMsg_Loaded);
+    CASE(ExtensionMsg_Unloaded);
+    CASE(ExtensionMsg_SetScriptingWhitelist);
+    CASE(ExtensionMsg_ActivateExtension);
+    CASE(ExtensionMsg_UpdatePermissions);
+    CASE(ExtensionMsg_UpdateTabSpecificPermissions);
+    CASE(ExtensionMsg_ClearTabSpecificPermissions);
+    CASE(ExtensionMsg_UpdateUserScripts);
+    CASE(ExtensionMsg_UsingWebRequestAPI);
+    CASE(ExtensionMsg_ShouldSuspend);
+    CASE(ExtensionMsg_Suspend);
+    CASE(ExtensionMsg_CancelSuspend);
+    CASE(ExtensionMsg_WatchPages);
+  }
+#undef CASE
+#undef SKIP
+  if (skip)
+    ;
+  else if (!name.empty())
+    LOG(WARNING) << name << " from " << "GetID()" << '/' << message.routing_id();
+  else if (!kind.empty())
+    LOG(WARNING) << kind << '/' << IPC_MESSAGE_ID_LINE(message.type()) << " from "
+                 << "GetID()" << '/' << message.routing_id();
+  else
+    LOG(WARNING) << IPC_MESSAGE_ID_CLASS(message.type()) << '/'
+                 << IPC_MESSAGE_ID_LINE(message.type()) << " from " << "GetID()" << '/'
+                 << message.routing_id();
+
   return handled;
 }
 
