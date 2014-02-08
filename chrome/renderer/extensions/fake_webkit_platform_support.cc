@@ -7,13 +7,13 @@
 #include "base/command_line.h"
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
 #include "content/child/child_thread.h"
+#include "content/child/simple_webmimeregistry_impl.h"
 #include "content/child/socket_stream_dispatcher.h"
 #include "content/child/webkitplatformsupport_impl.h"
 #include "content/child/websocket_bridge.h"
 #include "content/public/common/content_client.h"
-#include "webkit/glue/simple_webmimeregistry_impl.h"
 
-using webkit_glue::SimpleWebMimeRegistryImpl;
+using content::SimpleWebMimeRegistryImpl;
 
 FakeWebKitPlatformSupport::FakeWebKitPlatformSupport()
   : mime_registry_(new SimpleWebMimeRegistryImpl()) {

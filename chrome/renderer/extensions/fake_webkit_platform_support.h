@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "webkit/child/webkitplatformsupport_child_impl.h"
+#include "content/child/webkitplatformsupport_child_impl.h"
 
-namespace webkit_glue {
+namespace content {
   class SimpleWebMimeRegistryImpl;
 }
 
 class FakeWebKitPlatformSupport
-  : public webkit_glue::WebKitPlatformSupportChildImpl {
+  : public content::WebKitPlatformSupportChildImpl {
  public:
   FakeWebKitPlatformSupport();
   virtual ~FakeWebKitPlatformSupport();
@@ -47,5 +47,5 @@ class FakeWebKitPlatformSupport
 
  protected:
  private:
-  scoped_ptr<webkit_glue::SimpleWebMimeRegistryImpl> mime_registry_;
+  scoped_ptr<content::SimpleWebMimeRegistryImpl> mime_registry_;
 };
