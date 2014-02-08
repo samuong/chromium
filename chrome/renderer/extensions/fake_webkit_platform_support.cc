@@ -5,6 +5,7 @@
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
 
 #include "base/command_line.h"
+#include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
 #include "content/child/child_thread.h"
 #include "content/child/socket_stream_dispatcher.h"
 #include "content/child/webkitplatformsupport_impl.h"
@@ -35,9 +36,7 @@ base::StringPiece FakeWebKitPlatformSupport::GetDataResource(
 webkit_glue::ResourceLoaderBridge*
 FakeWebKitPlatformSupport::CreateResourceLoader(
     const webkit_glue::ResourceLoaderBridge::RequestInfo& request_info) {
-  LOG(WARNING) << "samuong: " << __FILE__ << ":" << __LINE__
-               << ": not yet implemented";
-  return NULL;
+  return new FakeResourceLoaderBridge(request_info);
 }
 
 webkit_glue::WebSocketStreamHandleBridge*

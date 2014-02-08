@@ -1,0 +1,32 @@
+// Copyright (c) 2012 The Chromium Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef CHROME_RENDERER_EXTENSIONS_FAKE_RESOURCE_LOADER_BRIDGE_H_
+#define CHROME_RENDERER_EXTENSIONS_FAKE_RESOURCE_LOADER_BRIDGE_H_
+
+#include "webkit/child/resource_loader_bridge.h"
+
+class FakeResourceLoaderBridge : public webkit_glue::ResourceLoaderBridge {
+ public:
+  FakeResourceLoaderBridge(
+      const webkit_glue::ResourceLoaderBridge::RequestInfo& request_info);
+
+  virtual ~FakeResourceLoaderBridge();
+
+  virtual void SetRequestBody(webkit_glue::ResourceRequestBody* request_body)
+      OVERRIDE;
+
+  virtual bool Start(webkit_glue::ResourceLoaderBridge::Peer* peer) OVERRIDE;
+
+  virtual void Cancel() OVERRIDE;
+
+  virtual void SetDefersLoading(bool value) OVERRIDE;
+
+  virtual void DidChangePriority(net::RequestPriority new_priority) OVERRIDE;
+
+  virtual void SyncLoad(
+      webkit_glue::ResourceLoaderBridge::SyncLoadResponse* response) OVERRIDE;
+};
+
+#endif
