@@ -116,6 +116,9 @@ class RenderViewTest : public testing::Test {
   // Clears anything associated with the browsing history.
   void ClearHistory();
 
+  // Simulates a navigation to the given url.
+  void Navigate(const GURL& url);
+
   // Simulates a navigation with a type of reload to the given url.
   void Reload(const GURL& url);
 

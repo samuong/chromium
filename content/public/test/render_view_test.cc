@@ -356,6 +356,17 @@ void RenderViewTest::ClearHistory() {
   impl->history_page_ids_.clear();
 }
 
+void RenderViewTest::Navigate(const GURL& url) {
+  ViewMsg_Navigate_Params params;
+  params.page_id = -1;
+  params.url = url;
+  params.navigation_type = ViewMsg_Navigate_Type::NORMAL;
+  RenderViewImpl* impl = static_cast<RenderViewImpl*>(view_);
+  LOG(INFO) << "1 params.page_id = " << params.page_id;
+  impl->OnNavigate(params);
+  LOG(INFO) << "2 params.page_id = " << params.page_id;
+}
+
 void RenderViewTest::Reload(const GURL& url) {
   FrameMsg_Navigate_Params params;
   params.url = url;
