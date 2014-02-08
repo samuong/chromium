@@ -79,7 +79,9 @@ string InProcessRendererTest::ExecuteScriptInBackgroundPage(
   impl->OnScriptEvalRequest(base::string16(), script, 0, false);
   */
   ExecuteJavaScript(script.c_str());
-  LOG(WARNING) << "samuong: don't know what to return just yet...";
+  ProcessPendingMessages();
+  LOG(WARNING) << "samuong: here we need to intercept the ViewHostMsg_DomOperationResponse message and grab the results that normally get sent back to the browser";
+
   return string();
 }
 
