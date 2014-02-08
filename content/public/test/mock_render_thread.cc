@@ -52,10 +52,13 @@ bool MockRenderThread::Send(IPC::Message* msg) {
       reply_deserializer_.reset(
           static_cast<IPC::SyncMessage*>(msg)->GetReplyDeserializer());
     }
-    if (msg->routing_id() == MSG_ROUTING_CONTROL)
-      OnControlMessageReceived(*msg);
-    else
-      OnMessageReceived(*msg);
+    if (msg->routing_id() == MSG_ROUTING_CONTROL) {
+      bool handled = OnControlMessageReceived(*msg);
+      LOG(INFO) << "OnControlMessageReceived returned " << handled;
+    } else {
+      bool handled = OnMessageReceived(*msg);
+      LOG(INFO) << "OnMessageReceived returned " << handled;
+    }
   }
   delete msg;
   return true;

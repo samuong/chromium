@@ -44,6 +44,8 @@ void SendRequestNatives::StartRequest(
   bool for_io_thread = args[4]->BooleanValue();
   bool preserve_null_in_objects = args[5]->BooleanValue();
 
+  LOG(INFO) << "samuong: SendRequestNatives::StartRequest(name=" << name << ");";
+
   scoped_ptr<V8ValueConverter> converter(V8ValueConverter::create());
 
   // See http://crbug.com/149880. The context menus APIs relies on this, but
