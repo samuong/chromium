@@ -252,7 +252,9 @@ void RenderViewTest::TearDown() {
   autorelease_pool_.reset(NULL);
 #endif
 
-  blink::shutdown();
+  // Only shutdown blink here if it was initialized in RenderViewTest::SetUp().
+  if (blink::Platform::current() == webkit_platform_support_.Get())
+    blink::shutdown();
 
   platform_->PlatformUninitialize();
   platform_.reset();
@@ -362,9 +364,7 @@ void RenderViewTest::Navigate(const GURL& url) {
   params.url = url;
   params.navigation_type = ViewMsg_Navigate_Type::NORMAL;
   RenderViewImpl* impl = static_cast<RenderViewImpl*>(view_);
-  LOG(INFO) << "1 params.page_id = " << params.page_id;
   impl->OnNavigate(params);
-  LOG(INFO) << "2 params.page_id = " << params.page_id;
 }
 
 void RenderViewTest::Reload(const GURL& url) {
