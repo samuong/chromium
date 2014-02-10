@@ -528,10 +528,6 @@ bool WebURLLoaderImpl::Context::OnReceivedRedirect(
 void WebURLLoaderImpl::Context::OnReceivedResponse(
     const ResourceResponseInfo& info) {
   LOG(INFO) << "Peer::OnReceivedResponse();";
-  LOG(INFO) << "info: raw_headers: " << info.headers->raw_headers();
-  LOG(INFO) << "info: mime_type: " << info.mime_type;
-  LOG(INFO) << "info: charset: " << info.charset;
-  LOG(INFO) << "info: appcache_manifest_url.spec(): " << info.appcache_manifest_url.spec();
 
   if (!client_)
     return;
