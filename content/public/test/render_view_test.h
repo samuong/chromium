@@ -147,6 +147,10 @@ class RenderViewTest : public testing::Test {
 
   virtual void TearDown() OVERRIDE;
 
+  virtual void InitializeBlink();
+
+  virtual void ShutdownBlink();
+
   base::MessageLoop msg_loop_;
   scoped_ptr<MockRenderProcess> mock_process_;
   // We use a naked pointer because we don't want to expose RenderViewImpl in

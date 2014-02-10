@@ -185,10 +185,7 @@ void RenderViewTest::SetUp() {
   std::string flags("--expose-gc");
   v8::V8::SetFlagsFromString(flags.c_str(), static_cast<int>(flags.size()));
 
-  // Subclasses can call blink::initialize with their own Platform
-  // implementation before calling RenderViewTest::SetUp().
-  if (!blink::Platform::current())
-    blink::initialize(webkit_platform_support_.Get());
+  InitializeBlink();
 
   // Ensure that we register any necessary schemes when initializing WebKit,
   // since we are using a MockRenderThread.
@@ -252,14 +249,20 @@ void RenderViewTest::TearDown() {
   autorelease_pool_.reset(NULL);
 #endif
 
-  // Only shutdown blink here if it was initialized in RenderViewTest::SetUp().
-  if (blink::Platform::current() == webkit_platform_support_.Get())
-    blink::shutdown();
+  ShutdownBlink();
 
   platform_->PlatformUninitialize();
   platform_.reset();
   params_.reset();
   command_line_.reset();
+}
+
+void RenderViewTest::InitializeBlink() {
+  blink::initialize(webkit_platform_support_.Get());
+}
+
+void RenderViewTest::ShutdownBlink() {
+  blink::shutdown();
 }
 
 void RenderViewTest::SendNativeKeyEvent(
