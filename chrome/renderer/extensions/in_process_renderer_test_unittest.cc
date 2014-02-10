@@ -31,6 +31,9 @@ InProcessRendererTestTest::InProcessRendererTestTest()
 InProcessRendererTestTest::~InProcessRendererTestTest() {
 }
 
+TEST_F(InProcessRendererTestTest, DoNothing) {
+}
+
 TEST_F(InProcessRendererTestTest, ExecuteJavaScript) {
   int result = 0;
   string16 script = ASCIIToUTF16("1+2");

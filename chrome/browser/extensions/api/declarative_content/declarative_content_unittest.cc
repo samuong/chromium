@@ -77,6 +77,9 @@ class DeclarativeContentUnitTest : public InProcessRendererTest {
   TestExtensionDir ext_dir_;
 };
 
+TEST_F(DeclarativeContentUnitTest, DoNothing) {
+}
+
 TEST_F(DeclarativeContentUnitTest, CanonicalizesPageStateMatcherCss) {
   ext_dir_.WriteManifest(kDeclarativeContentManifest);
   ext_dir_.WriteFile(
