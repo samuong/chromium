@@ -6,7 +6,6 @@
 #include "base/test/launcher/unit_test_launcher.h"
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
 #include "chrome/test/base/chrome_unit_test_suite.h"
-#include "chrome/test/base/renderer_test_test_suite.h"
 #include "content/public/test/unittest_test_suite.h"
 #include "third_party/WebKit/public/platform/Platform.h"
 #include "third_party/WebKit/public/web/WebKit.h"
