@@ -77,8 +77,7 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   //  FOLLOW_SYMLINKS_ANYWHERE = 1 << 5,
   //scoped_refptr<Extension> extension
   //Extension* extension
-  scoped_refptr<Extension> extension
-  = extension_file_util::LoadExtension(
+  scoped_refptr<Extension> extension = extension_file_util::LoadExtension(
       path, Manifest::UNPACKED, Extension::NO_FLAGS, &error);
 
   if (!error.empty()) {
@@ -97,8 +96,6 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   //LOG(INFO) << "samuong: path = " << extension->path().value();
   //Navigate(GURL(Extension->path().value()));
 
-  extension_dispatcher_->OnActivateExtension(extension->id());
-
   std::string url;
   url.append(extensions::kExtensionScheme);
   url.append(content::kStandardSchemeSeparator);
@@ -111,6 +108,8 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   vector<ExtensionMsg_Loaded_Params> extensions;
   extensions.push_back(params);
   extension_dispatcher_->OnLoaded(extensions);
+
+  extension_dispatcher_->OnActivateExtension(extension->id());
 
   return extension;
 }
