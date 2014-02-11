@@ -2795,7 +2795,6 @@
         '../testing/gmock.gyp:gmock',
         '../testing/gtest.gyp:gtest',
         'test_support_common',
-        'test_support_unit',
         # 3) anything tests directly depend on
         '../courgette/courgette.gyp:courgette_lib',
         '../google_apis/google_apis.gyp:google_apis',
@@ -2825,6 +2824,7 @@
         'win_use_external_manifest': 1,
       },
       'sources': [
+	'test/base/run_all_renderer_tests.cc',
         '../components/autofill/content/renderer/test_password_autofill_agent.cc',
         '../components/autofill/content/renderer/test_password_generation_agent.cc',
         'browser/extensions/api/declarative_content/declarative_content_unittest.cc',

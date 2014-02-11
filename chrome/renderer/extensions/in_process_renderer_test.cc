@@ -38,14 +38,6 @@ InProcessRendererTest::~InProcessRendererTest() { }
 
 void InProcessRendererTest::SetUp() {
   LOG(INFO) << "SetUp()";
-  // Subclasses can initialize blink themselves, or inject their own
-  // implementation of FakeWebKitPlatformSupport, before calling
-  // InProcessRendererTest::SetUp().
-  if (!blink::Platform::current()) {
-    if (!fake_webkit_platform_support_)
-      fake_webkit_platform_support_.reset(new FakeWebKitPlatformSupport());
-    blink::initialize(fake_webkit_platform_support_.get());
-  }
 
   ChromeRenderViewTest::SetUp();
 
@@ -126,4 +118,12 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
 void InProcessRendererTest::TearDown() {
   LOG(INFO) << "TearDown()";
   ChromeRenderViewTest::TearDown();
+}
+
+void InProcessRendererTest::InitializeBlink() {
+  // do not init blink here; it's done in RendererTestTestSuite
+}
+
+void InProcessRendererTest::ShutdownBlink() {
+  // do not init blink here; it's done in RendererTestTestSuite
 }

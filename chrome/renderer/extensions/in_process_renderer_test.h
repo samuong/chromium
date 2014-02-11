@@ -31,6 +31,8 @@ protected:
 
   virtual void SetUp() OVERRIDE;
   virtual void TearDown() OVERRIDE;
+  virtual void InitializeBlink() OVERRIDE;
+  virtual void ShutdownBlink() OVERRIDE;
 };
 
 #endif
