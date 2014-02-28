@@ -2,24 +2,30 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "base/files/memory_mapped_file.h"
+#include "base/files/file_path.h"
+#include "base/file_util.h"
 #include "base/time/time.h"
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
 #include "content/child/request_extra_data.h"
+#include "extensions/common/constants.h"
+#include "extensions/common/extension.h"
+#include "extensions/common/manifest_handlers/background_info.h"
 #include "net/base/mime_util.h"
 #include "webkit/common/appcache/appcache_interfaces.h"
 
-using base::MemoryMappedFile;
+using base::FilePath;
+using base::ReadFileToString;
 using base::Time;
 using base::TimeTicks;
-using content::RequestExtraData;
+using extensions::Extension;
+using extensions::kGeneratedBackgroundPageFilename;
+using std::string;
 using webkit_glue::ResourceLoaderBridge;
 using webkit_glue::ResourceRequestBody;
+using webkit_glue::ResourceResponseInfo;
 
 // this class basically combines IPCResourceLoader and
 // ResourceDispatcherHostImpl
-
-using webkit_glue::ResourceResponseInfo;
 
 FakeResourceLoaderBridge::FakeResourceLoaderBridge(
     const ResourceLoaderBridge::RequestInfo& request_info)
@@ -40,35 +46,61 @@ void FakeResourceLoaderBridge::SetRequestBody(
 
 bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
   LOG(WARNING) << "samuong: Start()";
-  peer_ = peer;
-  LOG(INFO) << "url = " << url_;
-  LOG(INFO) << "url.path = " << url_.path();
-  LOG(INFO) << "method = " << method_;
 
-  if (url_.SchemeIs("chrome-extension")) {
-    // need to convert url to file path
-  } else if (!url_.SchemeIsFile()) {
-  }
-
-  if (url_.SchemeIs("data")) {
-    LOG(INFO) << "scheme is data";
-  } else if (url_.SchemeIsFile()) {
-    LOG(INFO) << "scheme is file";
-  } else {
-    LOG(INFO) << "scheme is something else";
-  }
+  string url_path = url_.path();
+  FilePath file_path;
+  string data;
 
   ResourceResponseInfo info;
   info.request_time = Time::Now();
   info.response_time = Time::Now();
-  //net::GetMimeTypeFromFile(file_path, &info.mime_type); // XXX: check return
-  //info.charset = ???
 
-  /*
+  peer_ = peer;
+
+  if (url_.SchemeIs("chrome-extension")) {
+    if (url_path.size() > 1 &&
+        url_path.substr(1) == kGeneratedBackgroundPageFilename) {
+      // look at GeneratedBackgroundPageJob in
+      // chrome/browser/extensions/extension_protocols.cc
+
+      info.mime_type = "text/html";
+      info.charset = "utf-8";
+
+      data = "<!DOCTYPE html>\n<body>\n";
+      // need to somehow get the extension (need to set up an ExtensionSet)
+      const std::vector<std::string>& background_scripts =
+          extensions::BackgroundInfo::GetBackgroundScripts(extension.get());
+      for (size_t i = 0; i < background_scripts.size(); ++i) {
+        data += "<script src=\"";
+        data += background_scripts[i];
+        data += "\"></script>\n";
+      }
+
+      return true;
+    } else {
+      string extension_id = url_.host();
+      Extension* extension;// = ...
+      file_path = extension->path();
+      LOG(INFO) << "extension->path() == " << extension->path().MaybeAsASCII();
+      file_path.Append(url_path);
+      // XXX: make sure that Append didn't clobber extension->path() (i.e. the
+      // above and below logs should be the same)
+      LOG(INFO) << "extension->path() == " << extension->path().MaybeAsASCII();
+    }
+  } else if (url_.SchemeIs("file")) {
+    file_path = url_path;
+  } else {
+    // unsupported url scheme
+    return false;
+  }
+
+  net::GetMimeTypeFromFile(file_path, &info.mime_type); // XXX: check return
+  info.charset = "utf-8"; // XXX: do this properly
+  ReadFileToString(file_path, &data); // XXX: check return
+
   peer->OnReceivedResponse(info);
-  peer->OnReceivedData(data, data_length, -1);
+  peer->OnReceivedData(data, data.length, -1);
   peer->OnCompletedRequest(0, 0, std::string(), TimeTicks::Now());
-  */
 
   return false;
 }
