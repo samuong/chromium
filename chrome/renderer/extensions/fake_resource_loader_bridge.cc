@@ -68,6 +68,8 @@ bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
 
       data = "<!DOCTYPE html>\n<body>\n";
       // need to somehow get the extension (need to set up an ExtensionSet)
+      data += "<!-- not yet implemented :( -->";
+      /*
       const std::vector<std::string>& background_scripts =
           extensions::BackgroundInfo::GetBackgroundScripts(extension.get());
       for (size_t i = 0; i < background_scripts.size(); ++i) {
@@ -75,6 +77,7 @@ bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
         data += background_scripts[i];
         data += "\"></script>\n";
       }
+      */
 
       return true;
     } else {
@@ -88,7 +91,7 @@ bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
       LOG(INFO) << "extension->path() == " << extension->path().MaybeAsASCII();
     }
   } else if (url_.SchemeIs("file")) {
-    file_path = url_path;
+    //file_path = url_path;
   } else {
     // unsupported url scheme
     return false;
@@ -99,8 +102,8 @@ bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
   ReadFileToString(file_path, &data); // XXX: check return
 
   peer->OnReceivedResponse(info);
-  peer->OnReceivedData(data, data.length, -1);
-  peer->OnCompletedRequest(0, 0, std::string(), TimeTicks::Now());
+  //peer->OnReceivedData(data, data.length, -1);
+  //peer->OnCompletedRequest(0, 0, std::string(), TimeTicks::Now());
 
   return false;
 }
