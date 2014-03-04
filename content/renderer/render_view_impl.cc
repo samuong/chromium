@@ -1208,7 +1208,7 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
     CASE(InputMsg_SetEditCommandsForNextKeyEvent);
     CASE(InputMsg_Undo);
     CASE(InputMsg_Unselect);
-    CASE(ViewMsg_Navigate);
+    //CASE(ViewMsg_Navigate);
     CASE(ViewMsg_Stop);
     CASE(ViewMsg_ReloadFrame);
     CASE(ViewMsg_SetName);
@@ -1246,7 +1246,7 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
     CASE(ViewMsg_ClosePage);
     CASE(ViewMsg_ThemeChanged);
     CASE(ViewMsg_MoveOrResizeStarted);
-    CASE(ViewMsg_ClearFocusedNode);
+    //CASE(ViewMsg_ClearFocusedNode);
     CASE(ViewMsg_SetBackground);
     CASE(ViewMsg_EnablePreferredSizeChangedMode);
     CASE(ViewMsg_EnableAutoResize);

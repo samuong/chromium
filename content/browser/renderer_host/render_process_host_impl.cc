@@ -36,6 +36,7 @@
 #include "base/threading/thread_restrictions.h"
 #include "base/tracked_objects.h"
 #include "cc/base/switches.h"
+#include "chrome/common/extensions/extension_messages.h"
 #include "content/browser/appcache/appcache_dispatcher_host.h"
 #include "content/browser/appcache/chrome_appcache_service.h"
 #include "content/browser/browser_main.h"
@@ -1367,7 +1368,7 @@ bool RenderProcessHostImpl::Send(IPC::Message* msg) {
     CASE(ViewMsg_AllowBindings);
     SKIP(ViewMsg_UpdateRect_ACK);
     CASE(ViewMsg_ScriptEvalRequest);
-    CASE(ViewMsg_Navigate);
+    //CASE(ViewMsg_Navigate);
     CASE(ViewMsg_SwapOut);
     CASE(ViewMsg_WasSwappedOut);
     SKIP(ViewMsg_SetActive);
@@ -1476,7 +1477,7 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewMsg_AllowBindings);
     SKIP(ViewMsg_UpdateRect_ACK);
     SKIP(ViewMsg_ScriptEvalRequest);
-    CASE(ViewMsg_Navigate);
+    //CASE(ViewMsg_Navigate);
     CASE(ViewMsg_SwapOut);
     CASE(ViewMsg_WasSwappedOut);
     SKIP(ViewMsg_SetActive);
@@ -1491,7 +1492,7 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_Close);
     CASE(ViewHostMsg_UpdateScreenRects_ACK);
     CASE(ViewHostMsg_RequestMove);
-    CASE(ViewHostMsg_FrameNavigate);
+    //CASE(ViewHostMsg_FrameNavigate);
     CASE(ViewHostMsg_ShowPopup);
     CASE(ViewHostMsg_ScriptEvalResponse);
     CASE(ViewHostMsg_Find_Reply);
@@ -1499,13 +1500,13 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_SwapOut_ACK);
     CASE(ViewHostMsg_ClosePage_ACK);
     CASE(ViewHostMsg_UpdateState);
-    CASE(ViewHostMsg_DocumentLoadedInFrame);
+    //CASE(ViewHostMsg_DocumentLoadedInFrame);
     CASE(ViewHostMsg_DidFinishLoad);
     CASE(ViewHostMsg_UpdateTitle);
     CASE(ViewHostMsg_UpdateEncoding);
     CASE(ViewHostMsg_UpdateTargetURL);
-    CASE(ViewHostMsg_DidStartLoading);
-    CASE(ViewHostMsg_DidStopLoading);
+    //CASE(ViewHostMsg_DidStartLoading);
+    //CASE(ViewHostMsg_DidStopLoading);
     CASE(ViewHostMsg_DidChangeLoadProgress);
     CASE(ViewHostMsg_DidDisownOpener);
     CASE(ViewHostMsg_DocumentAvailableInMainFrame);
@@ -1513,8 +1514,8 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_DidLoadResourceFromMemoryCache);
     CASE(ViewHostMsg_DidDisplayInsecureContent);
     CASE(ViewHostMsg_DidRunInsecureContent);
-    CASE(ViewHostMsg_DidFailLoadWithError);
-    CASE(ViewHostMsg_PaintAtSize_ACK);
+    //CASE(ViewHostMsg_DidFailLoadWithError);
+    //CASE(ViewHostMsg_PaintAtSize_ACK);
     CASE(ViewHostMsg_UpdateRect);
     CASE(ViewHostMsg_UpdateIsDelayed);
     CASE(ViewHostMsg_DidActivateAcceleratedCompositing);
@@ -1581,7 +1582,7 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_LockMouse);
     CASE(ViewHostMsg_UnlockMouse);
     CASE(ViewHostMsg_DidAccessInitialDocument);
-    CASE(ViewHostMsg_DomOperationResponse);
+    //CASE(ViewHostMsg_DomOperationResponse);
     CASE(ViewHostMsg_ShowDisambiguationPopup);
     //CASE(ViewHostMsg_DidLose);
     CASE(ViewHostMsg_WillInsertBody);

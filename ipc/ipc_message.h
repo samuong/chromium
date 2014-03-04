@@ -34,6 +34,8 @@ struct LogData;
 
 class IPC_EXPORT Message : public Pickle {
  public:
+  virtual std::string msg_log() { return "msg_log()"; }
+
   enum PriorityValue {
     PRIORITY_LOW = 1,
     PRIORITY_NORMAL,
