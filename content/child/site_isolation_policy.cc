@@ -209,8 +209,12 @@ bool SiteIsolationPolicy::ShouldBlockResponse(
     const char* raw_data,
     int raw_length,
     std::string* alternative_data) {
+  LOG(INFO) << "samuong: SiteIsolationPolicy::ShouldBlockResponse()";
   if (!g_policy_enabled)
+  {
+    LOG(INFO) << "SiteIsolationPolicy: shouldn't block (not enabled)";
     return false;
+  }
 
   DCHECK(resp_data.get());
 
@@ -302,6 +306,7 @@ bool SiteIsolationPolicy::ShouldBlockResponse(
                << " is blocked as an illegal cross-site document from "
                << resp_data->frame_origin;
   }
+  LOG(INFO) << "SiteIsolationPolicy: should block = " << is_blocked;
   return is_blocked;
 }
 

@@ -1297,6 +1297,7 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
 void RenderViewImpl::OnNavigate(const FrameMsg_Navigate_Params& params) {
   FOR_EACH_OBSERVER(RenderViewObserver, observers_, Navigate(params.url));
   LOG(WARNING) << "(dispatcher.cc) RenderViewImpl::OnNavigate('" << params.url.spec() << "')";
+  /*
   LOG(INFO) << "params.page_id = " << params.page_id; // int32
   LOG(INFO) << "params.pending_history_list_offset = " << params.pending_history_list_offset; // int
   LOG(INFO) << "params.current_history_list_offset = " << params.current_history_list_offset; // int
@@ -1322,6 +1323,7 @@ void RenderViewImpl::OnNavigate(const FrameMsg_Navigate_Params& params) {
   LOG(INFO) << "params.can_load_local_resources = " << params.can_load_local_resources; // bool
   LOG(INFO) << "params.frame_to_navigate = " << params.frame_to_navigate; // std::string
   //LOG(INFO) << "params.browser_navigation_start = " << params.browser_navigation_start; // base::TimeTicks
+  */
 }
 
 bool RenderViewImpl::IsBackForwardToStaleEntry(

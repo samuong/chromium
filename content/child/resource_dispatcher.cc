@@ -172,12 +172,14 @@ IPCResourceLoaderBridge::~IPCResourceLoaderBridge() {
 
 void IPCResourceLoaderBridge::SetRequestBody(
     ResourceRequestBody* request_body) {
+  LOG(INFO) << "samuong: IPCResourceLoaderBridge::SetRequestBody()";
   DCHECK(request_id_ == -1) << "request already started";
   request_.request_body = request_body;
 }
 
 // Writes a footer on the message and sends it
 bool IPCResourceLoaderBridge::Start(RequestPeer* peer) {
+  LOG(INFO) << "samuong: IPCResourceLoaderBridge::Start()";
   if (request_id_ != -1) {
     NOTREACHED() << "Starting a request twice";
     return false;
@@ -197,6 +199,7 @@ bool IPCResourceLoaderBridge::Start(RequestPeer* peer) {
 }
 
 void IPCResourceLoaderBridge::Cancel() {
+  LOG(INFO) << "samuong: IPCResourceLoaderBridge::Cancel()";
   if (request_id_ < 0) {
     NOTREACHED() << "Trying to cancel an unstarted request";
     return;
@@ -211,6 +214,8 @@ void IPCResourceLoaderBridge::Cancel() {
 }
 
 void IPCResourceLoaderBridge::SetDefersLoading(bool value) {
+  LOG(INFO) << "samuong: IPCResourceLoaderBridge::SetDefersLoading(" << value
+            << ")";
   if (request_id_ < 0) {
     NOTREACHED() << "Trying to (un)defer an unstarted request";
     return;
@@ -221,6 +226,7 @@ void IPCResourceLoaderBridge::SetDefersLoading(bool value) {
 
 void IPCResourceLoaderBridge::DidChangePriority(
     net::RequestPriority new_priority, int intra_priority_value) {
+  LOG(INFO) << "samuong: IPCResourceLoaderBridge::DidChangePriority()";
   if (request_id_ < 0) {
     NOTREACHED() << "Trying to change priority of an unstarted request";
     return;
@@ -231,6 +237,7 @@ void IPCResourceLoaderBridge::DidChangePriority(
 }
 
 void IPCResourceLoaderBridge::SyncLoad(SyncLoadResponse* response) {
+  LOG(INFO) << "samuong: IPCResourceLoaderBridge::SyncLoad()";
   if (request_id_ != -1) {
     NOTREACHED() << "Starting a request twice";
     response->error_code = net::ERR_FAILED;

@@ -1184,7 +1184,7 @@ void Dispatcher::PopulateLazyBindingsMap() {
 void Dispatcher::InstallBindings(ModuleSystem* module_system,
                                  v8::Handle<v8::Context> v8_context,
                                  const std::string& api) {
-  LOG(INFO) << "InstallBindings()";
+  LOG(INFO) << "InstallBindings(api = " << api << ")";
   std::map<std::string, BindingInstaller>::const_iterator lazy_binding =
       lazy_bindings_map_.find(api);
   if (lazy_binding != lazy_bindings_map_.end()) {
