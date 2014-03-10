@@ -34,12 +34,20 @@ InProcessRendererTestTest::~InProcessRendererTestTest() {
 TEST_F(InProcessRendererTestTest, DoNothing) {
 }
 
-TEST_F(InProcessRendererTestTest, ExecuteJavaScript) {
+TEST_F(InProcessRendererTestTest, ExecuteJavaScriptAndReturnIntValue) {
   int result = 0;
   string16 script = ASCIIToUTF16("1+2");
 
   EXPECT_TRUE(ExecuteJavaScriptAndReturnIntValue(script, &result));
   EXPECT_EQ(3, result);
+}
+
+TEST_F(InProcessRendererTestTest, ExecuteJavaScriptAndReturnStringValue) {
+  string result;
+  const string16 script = ASCIIToUTF16("(function() { return \"x\"; }).call()");
+
+  EXPECT_TRUE(ExecuteJavaScriptAndReturnStringValue(script, &result));
+  EXPECT_EQ("x", result);
 }
 
 TEST_F(InProcessRendererTestTest, LoadDataURL) {
