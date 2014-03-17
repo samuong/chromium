@@ -48,7 +48,7 @@ void InProcessRendererTest::SetUp() {
   // for content::NOTIFICATION_RENDERER_PROCESS_CREATED.
 
   extension_dispatcher_->OnUsingWebRequestAPI(false, false, false);
-  extension_dispatcher_->WebKitInitialized();
+
   extension_dispatcher_->OnSetChannel(VersionInfo::CHANNEL_UNKNOWN);
 
   scoped_ptr<base::DictionaryValue> fonts(new base::DictionaryValue);
@@ -58,12 +58,35 @@ void InProcessRendererTest::SetUp() {
   fonts->GetString("fontsize", &font_size);
   extension_dispatcher_->OnSetSystemFont(font_family, font_size);
 
+  // XXX: For some reason we're a bit different from browser_tests. We're
+  // missing the following functions:
+  //
+  // browserAction.*
+  // commands.*
+  // pageAction.*
+  // pageActions.*
+  // processes.*
+  // tts.*
+  // ttsEngine.*
+  //
+  // We're both using the same channel so that's not why, and I have no idea
+  // what the reason is. Not sure if this really matters though...
   std::vector<std::string> function_names;
   ExtensionFunctionDispatcher::GetAllFunctionNames(&function_names);
   extension_dispatcher_->OnSetFunctionNames(function_names);
 
-  //extension_dispatcher_->OnSetScriptingWhiteList(?);
+  // XXX: browser_tests loads a few extensions here, which we don't care about
+  // (right?). They include:
+  //
+  // kgejglhpjiefppelpmljglcjbhoiplfn - ChromeVox
+  // angkfkebojeancgemegoedelbnjgcgme - Discover DevTools Companion
+  //extension_dispatcher_->OnSetScriptingWhiteList(...);
 
+  //extension_dispatcher_->OnUpdateUserScripts(...);
+
+  extension_dispatcher_->WebKitInitialized();
+
+  extension_dispatcher_->UpdateActiveExtensions();
   Navigate(GURL("about:blank"));
 }
 
