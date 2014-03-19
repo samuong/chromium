@@ -77,7 +77,7 @@ TEST_F(InProcessRendererTestTest, LoadFileURL) {
   // will fix this later, as i'm not convinced this is needed for extensions
   std::string kTestHtml("<input type=\"text\" id=\"exists\"/>");
   base::FilePath path = dir.path().Append("test.html");
-  file_util::WriteFile(path, kTestHtml.c_str(), kTestHtml.size());
+  base::WriteFile(path, kTestHtml.c_str(), kTestHtml.size());
 
   // we need to load about:blank here because
   // content::RenderViewImpl::DecidePolicyForNavigation does a

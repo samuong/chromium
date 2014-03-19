@@ -18,7 +18,7 @@ class FakeResourceLoaderBridge : public webkit_glue::ResourceLoaderBridge {
 
   virtual ~FakeResourceLoaderBridge();
 
-  virtual void SetRequestBody(webkit_glue::ResourceRequestBody* request_body)
+  virtual void SetRequestBody(content::ResourceRequestBody* request_body)
       OVERRIDE;
 
   virtual bool Start(webkit_glue::ResourceLoaderBridge::Peer* peer) OVERRIDE;

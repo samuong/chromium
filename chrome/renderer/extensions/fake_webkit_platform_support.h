@@ -6,6 +6,7 @@
 
 namespace content {
   class SimpleWebMimeRegistryImpl;
+  class WebSocketStreamHandleBridge;
 }
 
 class FakeWebKitPlatformSupport
@@ -21,9 +22,9 @@ class FakeWebKitPlatformSupport
   virtual webkit_glue::ResourceLoaderBridge* CreateResourceLoader(
       const webkit_glue::ResourceLoaderBridge::RequestInfo&) OVERRIDE;
 
-  virtual webkit_glue::WebSocketStreamHandleBridge* CreateWebSocketStreamBridge(
-      blink::WebSocketStreamHandle*,
-      webkit_glue::WebSocketStreamHandleDelegate*) OVERRIDE;
+  virtual content::WebSocketStreamHandleBridge* CreateWebSocketStreamBridge(
+      blink::WebSocketStreamHandle* handle,
+      content::WebSocketStreamHandleDelegate* delegate) OVERRIDE;
 
   virtual blink::WebSandboxSupport* sandboxSupport() OVERRIDE;
 

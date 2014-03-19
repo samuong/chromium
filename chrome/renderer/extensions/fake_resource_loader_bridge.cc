@@ -17,11 +17,11 @@ using base::FilePath;
 using base::ReadFileToString;
 using base::Time;
 using base::TimeTicks;
+using content::ResourceRequestBody;
 using extensions::Extension;
 using extensions::kGeneratedBackgroundPageFilename;
 using std::string;
 using webkit_glue::ResourceLoaderBridge;
-using webkit_glue::ResourceRequestBody;
 using webkit_glue::ResourceResponseInfo;
 
 // this class basically combines IPCResourceLoader and

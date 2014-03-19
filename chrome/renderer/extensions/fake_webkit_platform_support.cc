@@ -43,10 +43,10 @@ FakeWebKitPlatformSupport::CreateResourceLoader(
   return new FakeResourceLoaderBridge(request_info);
 }
 
-webkit_glue::WebSocketStreamHandleBridge*
+content::WebSocketStreamHandleBridge*
 FakeWebKitPlatformSupport::CreateWebSocketStreamBridge(
     blink::WebSocketStreamHandle* handle,
-    webkit_glue::WebSocketStreamHandleDelegate* delegate) {
+    content::WebSocketStreamHandleDelegate* delegate) {
   LOG(WARNING) << "samuong: " << __FILE__ << ":" << __LINE__
                << ": not yet implemented";
   return NULL;
