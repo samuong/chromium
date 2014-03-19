@@ -36,7 +36,6 @@
 #include "base/threading/thread_restrictions.h"
 #include "base/tracked_objects.h"
 #include "cc/base/switches.h"
-#include "chrome/common/extensions/extension_messages.h"
 #include "content/browser/appcache/appcache_dispatcher_host.h"
 #include "content/browser/appcache/chrome_appcache_service.h"
 #include "content/browser/browser_main.h"
@@ -1350,7 +1349,6 @@ bool RenderProcessHostImpl::Send(IPC::Message* msg) {
   switch(IPC_MESSAGE_ID_CLASS(msg->type())) {
     CASE(ViewMsgStart);
     CASE(ChromeMsgStart);
-    CASE(ExtensionMsgStart);
     CASE(VisitedLinkMsgStart);
     CASE(ChildProcessMsgStart);
     CASE(AutofillMsgStart);
@@ -1375,36 +1373,6 @@ bool RenderProcessHostImpl::Send(IPC::Message* msg) {
     SKIP(ViewMsg_SetInputMethodActive);
     SKIP(ViewMsg_UpdateTargetURL_ACK);
     CASE(ViewMsg_New);
-    CASE(ExtensionMsg_Response);
-    CASE(ExtensionMsg_MessageInvoke);
-    CASE(ExtensionMsg_SetFunctionNames);
-    CASE(ExtensionMsg_SetSystemFont);
-    CASE(ExtensionMsg_ActivateExtension);
-    CASE(ExtensionMsg_Loaded);
-    CASE(ExtensionMsg_Unloaded);
-    CASE(ExtensionMsg_SetScriptingWhitelist);
-    CASE(ExtensionMsg_ExecuteCode);
-    CASE(ExtensionMsg_UpdateUserScripts);
-    CASE(ExtensionMsg_GetApplicationInfo);
-    CASE(ExtensionMsg_UpdateBrowserWindowId);
-    CASE(ExtensionMsg_SetTabId);
-    CASE(ExtensionMsg_UpdatePermissions);
-    CASE(ExtensionMsg_UpdateTabSpecificPermissions);
-    CASE(ExtensionMsg_ClearTabSpecificPermissions);
-    CASE(ExtensionMsg_NotifyRenderViewType);
-    CASE(ExtensionMsg_UsingWebRequestAPI);
-    CASE(ExtensionMsg_ShouldSuspend);
-    CASE(ExtensionMsg_Suspend);
-    CASE(ExtensionMsg_CancelSuspend);
-    CASE(ExtensionMsg_InlineWebstoreInstallResponse);
-    CASE(ExtensionMsg_GetAppInstallStateResponse);
-    CASE(ExtensionMsg_DispatchOnConnect);
-    CASE(ExtensionMsg_DeliverMessage);
-    CASE(ExtensionMsg_DispatchOnDisconnect);
-    CASE(ExtensionMsg_SetChannel);
-    CASE(ExtensionMsg_AddMessageToConsole);
-    CASE(ExtensionMsg_AppWindowClosed);
-    CASE(ExtensionMsg_WatchPages);
     //CASE(ResourceHostMsg_Request);
     CASE(ResourceMsg_ReceivedResponse);
     CASE(ResourceMsg_ReceivedCachedMetadata);
@@ -1496,12 +1464,10 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_ShowPopup);
     CASE(ViewHostMsg_ScriptEvalResponse);
     CASE(ViewHostMsg_Find_Reply);
-    CASE(ViewHostMsg_ShouldClose_ACK);
     CASE(ViewHostMsg_SwapOut_ACK);
     CASE(ViewHostMsg_ClosePage_ACK);
     CASE(ViewHostMsg_UpdateState);
     //CASE(ViewHostMsg_DocumentLoadedInFrame);
-    CASE(ViewHostMsg_DidFinishLoad);
     CASE(ViewHostMsg_UpdateTitle);
     CASE(ViewHostMsg_UpdateEncoding);
     CASE(ViewHostMsg_UpdateTargetURL);
@@ -1533,7 +1499,6 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_GoToEntryAtOffset);
     CASE(ViewHostMsg_RouteCloseEvent);
     CASE(ViewHostMsg_RouteMessageEvent);
-    CASE(ViewHostMsg_OpenURL);
     CASE(ViewHostMsg_DidContentsPreferredSizeChange);
     CASE(ViewHostMsg_DidChangeScrollOffset);
     CASE(ViewHostMsg_DidChangeScrollOffsetPinningForMainFrame);
@@ -1570,7 +1535,6 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     CASE(ViewHostMsg_DidOverscroll);
     CASE(ViewHostMsg_Snapshot);
     CASE(ViewHostMsg_DidGenerateCacheableMetadata);
-    CASE(ViewHostMsg_JSOutOfMemory);
     CASE(ViewHostMsg_RegisterProtocolHandler);
     CASE(ViewHostMsg_UpdateInspectorSetting);
     CASE(ViewHostMsg_ToggleFullscreen);
@@ -1604,32 +1568,6 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     //CASE(ViewHostMsg_StartPluginIme);
     CASE(ViewHostMsg_FreeTransportDIB);
     //CASE(ViewHostMsg_ImeCompositionRangeChanged);
-    CASE(ExtensionHostMsg_Request);
-    CASE(ExtensionHostMsg_RequestForIOThread);
-    CASE(ExtensionHostMsg_AddListener);
-    CASE(ExtensionHostMsg_RemoveListener);
-    CASE(ExtensionHostMsg_AddLazyListener);
-    CASE(ExtensionHostMsg_RemoveLazyListener);
-    CASE(ExtensionHostMsg_AddFilteredListener);
-    CASE(ExtensionHostMsg_RemoveFilteredListener);
-    CASE(ExtensionHostMsg_EventAck);
-    CASE(ExtensionHostMsg_PostMessage);
-    CASE(ExtensionHostMsg_CloseChannel);
-    CASE(ExtensionHostMsg_ContentScriptsExecuting);
-    CASE(ExtensionHostMsg_DidGetApplicationInfo);
-    CASE(ExtensionHostMsg_InlineWebstoreInstall);
-    CASE(ExtensionHostMsg_GetAppInstallState);
-    CASE(ExtensionHostMsg_ResponseAck);
-    CASE(ExtensionHostMsg_ShouldSuspendAck);
-    CASE(ExtensionHostMsg_SuspendAck);
-    CASE(ExtensionHostMsg_IncrementLazyKeepaliveCount);
-    CASE(ExtensionHostMsg_DecrementLazyKeepaliveCount);
-    CASE(ExtensionHostMsg_ResumeRequests);
-    CASE(ExtensionHostMsg_UpdateDraggableRegions);
-    CASE(ExtensionHostMsg_AddAPIActionToActivityLog);
-    CASE(ExtensionHostMsg_AddEventToActivityLog);
-    CASE(ExtensionHostMsg_AddDOMActionToActivityLog);
-    CASE(ExtensionHostMsg_OnWatchedPageChange);
     //CASE(ResourceHostMsg_Request);
     CASE(ResourceMsg_ReceivedResponse);
     CASE(ResourceMsg_ReceivedCachedMetadata);

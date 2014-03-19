@@ -1220,13 +1220,11 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
     CASE(ViewMsg_StopFinding);
     CASE(ViewMsg_Zoom);
     CASE(ViewMsg_SetZoomLevel);
-    CASE(ViewMsg_ZoomFactor);
     CASE(ViewMsg_SetZoomLevelForLoadingURL);
     CASE(ViewMsg_SetPageEncoding);
     CASE(ViewMsg_ResetPageEncodingToDefault);
     CASE(ViewMsg_ScriptEvalRequest);
     CASE(ViewMsg_PostMessageEvent);
-    CASE(ViewMsg_CSSInsertRequest);
     CASE(DragMsg_TargetDragEnter);
     CASE(DragMsg_TargetDragOver);
     CASE(DragMsg_TargetDragLeave);
@@ -1240,7 +1238,6 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
     CASE(ViewMsg_TimezoneChange);
     CASE(ViewMsg_EnumerateDirectoryResponse);
     CASE(ViewMsg_RunFileChooserResponse);
-    CASE(ViewMsg_ShouldClose);
     CASE(ViewMsg_SuppressDialogsUntilSwapOut);
     CASE(ViewMsg_SwapOut);
     CASE(ViewMsg_ClosePage);
