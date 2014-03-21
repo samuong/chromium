@@ -40,6 +40,7 @@ base::StringPiece FakeWebKitPlatformSupport::GetDataResource(
 webkit_glue::ResourceLoaderBridge*
 FakeWebKitPlatformSupport::CreateResourceLoader(
     const webkit_glue::ResourceLoaderBridge::RequestInfo& request_info) {
+  LOG(INFO) << "samuong: FakeWebKitPlatformSupport::CreateResourceLoader";
   return new FakeResourceLoaderBridge(request_info);
 }
 
