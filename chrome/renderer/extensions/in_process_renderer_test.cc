@@ -87,7 +87,7 @@ void InProcessRendererTest::SetUp() {
   extension_dispatcher_->WebKitInitialized();
 
   extension_dispatcher_->UpdateActiveExtensions();
-  Navigate(GURL("about:blank"));
+  //Navigate(GURL("about:blank"));
 }
 
 Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
