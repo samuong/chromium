@@ -9,10 +9,14 @@ namespace content {
   class WebSocketStreamHandleBridge;
 }
 
+namespace extensions {
+  class Dispatcher;
+}
+
 class FakeWebKitPlatformSupport
   : public content::WebKitPlatformSupportChildImpl {
  public:
-  FakeWebKitPlatformSupport();
+  FakeWebKitPlatformSupport(extensions::Dispatcher* extension_dispatcher);
   virtual ~FakeWebKitPlatformSupport();
 
   virtual base::string16 GetLocalizedString(int) OVERRIDE;
@@ -48,5 +52,6 @@ class FakeWebKitPlatformSupport
 
  protected:
  private:
+  extensions::Dispatcher* extension_dispatcher_;
   scoped_ptr<content::SimpleWebMimeRegistryImpl> mime_registry_;
 };

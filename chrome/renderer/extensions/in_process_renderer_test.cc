@@ -143,9 +143,9 @@ void InProcessRendererTest::TearDown() {
 }
 
 void InProcessRendererTest::InitializeBlink() {
-  // do not init blink here; it's done in RendererTestTestSuite
+  blink::initialize(new FakeWebKitPlatformSupport(extension_dispatcher_));
 }
 
 void InProcessRendererTest::ShutdownBlink() {
-  // do not init blink here; it's done in RendererTestTestSuite
+  blink::shutdown();
 }

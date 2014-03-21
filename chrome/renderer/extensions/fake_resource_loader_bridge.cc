@@ -18,6 +18,7 @@ using base::ReadFileToString;
 using base::Time;
 using base::TimeTicks;
 using content::ResourceRequestBody;
+using extensions::Dispatcher;
 using extensions::Extension;
 using extensions::kGeneratedBackgroundPageFilename;
 using std::string;
@@ -28,8 +29,10 @@ using webkit_glue::ResourceResponseInfo;
 // ResourceDispatcherHostImpl
 
 FakeResourceLoaderBridge::FakeResourceLoaderBridge(
+    Dispatcher* extension_dispatcher,
     const ResourceLoaderBridge::RequestInfo& request_info)
-    : peer_(NULL) {
+    : extension_dispatcher_(extension_dispatcher),
+      peer_(NULL) {
   LOG(WARNING) << "samuong: FakeResourceLoaderBridge()";
   method_ = request_info.method;
   url_ = request_info.url;

@@ -15,12 +15,12 @@ class RendererTestTestSuite {
   explicit RendererTestTestSuite(base::TestSuite* test_suite)
       : test_suite_(test_suite){
     DCHECK(test_suite);
-    webkit_platform_support_.reset(new FakeWebKitPlatformSupport());
-    blink::initialize(webkit_platform_support_.get());
+    //webkit_platform_support_.reset(new FakeWebKitPlatformSupport());
+    //blink::initialize(webkit_platform_support_.get());
   }
 
   virtual ~RendererTestTestSuite() {
-    blink::shutdown();
+    //blink::shutdown();
   }
 
   int Run() {

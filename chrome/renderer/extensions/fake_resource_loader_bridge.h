@@ -11,9 +11,14 @@
 #include "url/gurl.h"
 #include "webkit/child/resource_loader_bridge.h"
 
+namespace extensions {
+  class Dispatcher;
+}
+
 class FakeResourceLoaderBridge : public webkit_glue::ResourceLoaderBridge {
  public:
   FakeResourceLoaderBridge(
+      extensions::Dispatcher* dispatcher,
       const webkit_glue::ResourceLoaderBridge::RequestInfo& request_info);
 
   virtual ~FakeResourceLoaderBridge();
@@ -33,6 +38,7 @@ class FakeResourceLoaderBridge : public webkit_glue::ResourceLoaderBridge {
       webkit_glue::ResourceLoaderBridge::SyncLoadResponse* response) OVERRIDE;
 
  private:
+  extensions::Dispatcher* extension_dispatcher_;
   webkit_glue::ResourceLoaderBridge::Peer* peer_;
 
   // XXX: just hold on to the RequestInfo object instead?

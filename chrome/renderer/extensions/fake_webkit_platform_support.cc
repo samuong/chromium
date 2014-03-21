@@ -14,9 +14,12 @@
 #include "content/public/common/content_client.h"
 
 using content::SimpleWebMimeRegistryImpl;
+using extensions::Dispatcher;
 
-FakeWebKitPlatformSupport::FakeWebKitPlatformSupport()
-  : mime_registry_(new SimpleWebMimeRegistryImpl()) {
+FakeWebKitPlatformSupport::FakeWebKitPlatformSupport(
+    Dispatcher* extension_dispatcher)
+    : extension_dispatcher_(extension_dispatcher),
+      mime_registry_(new SimpleWebMimeRegistryImpl()) {
 }
 
 FakeWebKitPlatformSupport::~FakeWebKitPlatformSupport() {
@@ -41,7 +44,7 @@ webkit_glue::ResourceLoaderBridge*
 FakeWebKitPlatformSupport::CreateResourceLoader(
     const webkit_glue::ResourceLoaderBridge::RequestInfo& request_info) {
   LOG(INFO) << "samuong: FakeWebKitPlatformSupport::CreateResourceLoader";
-  return new FakeResourceLoaderBridge(request_info);
+  return new FakeResourceLoaderBridge(extension_dispatcher_, request_info);
 }
 
 content::WebSocketStreamHandleBridge*
