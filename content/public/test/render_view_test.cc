@@ -368,6 +368,7 @@ void RenderViewTest::Navigate(const GURL& url) {
   params.navigation_type = FrameMsg_Navigate_Type::NORMAL;
   RenderViewImpl* impl = static_cast<RenderViewImpl*>(view_);
   impl->OnNavigate(params);
+  GetMainFrame()->loadRequest(blink::WebURLRequest(url));
 }
 
 void RenderViewTest::Reload(const GURL& url) {
