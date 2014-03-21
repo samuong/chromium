@@ -94,6 +94,7 @@ void ResourceFetcherImpl::Start(WebFrame* frame,
   request_.setFirstPartyForCookies(frame->document().firstPartyForCookies());
   frame->dispatchWillSendRequest(request_);
   loader_.reset(blink::Platform::current()->createURLLoader());
+  LOG(INFO) << "samuong: ResourceFetcherImpl::Start";
   loader_->loadAsynchronously(request_, this);
 
   // No need to hold on to the request.

@@ -289,6 +289,7 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
       "function Return(obj) {\n"
       "  window.domAutomationController.send('' + obj);\n"
       "}\n");
+  LOG(INFO) << "samuong: test 0";
   const Extension* extension = LoadExtension(ext_dir_.unpacked_path());
   ASSERT_TRUE(extension);
 
@@ -300,6 +301,7 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
                 "    {css: [\"input[type='password']\"]});\n"
                 "Return(psm.css);"));
 
+  return;
   LOG(INFO) << "samuong: test 2";
   EXPECT_THAT(ExecuteScriptInBackgroundPage(
                   extension->id(),

@@ -40,6 +40,8 @@
 #include "webkit/child/resource_loader_bridge.h"
 #include "webkit/child/weburlresponse_extradata_impl.h"
 
+#include "base/debug/stack_trace.h"
+
 using base::Time;
 using base::TimeTicks;
 using blink::WebData;
@@ -405,6 +407,7 @@ void WebURLLoaderImpl::Context::Start(const WebURLRequest& request,
   request_info.extra_data = request.extraData();
   referrer_policy_ = request.referrerPolicy();
   request_info.referrer_policy = request.referrerPolicy();
+  LOG(INFO) << "samuong: WebURLLoaderImpl::Context::Start";
   bridge_.reset(ChildThread::current()->CreateBridge(request_info));
 
   if (!request.httpBody().isNull()) {
@@ -854,6 +857,7 @@ void WebURLLoaderImpl::loadSynchronously(const WebURLRequest& request,
                                          WebURLResponse& response,
                                          WebURLError& error,
                                          WebData& data) {
+  LOG(INFO) << "samuong: WebURLLoaderImpl::loadSynchronously";
   SyncLoadResponse sync_load_response;
   context_->Start(request, &sync_load_response);
 
@@ -881,6 +885,7 @@ void WebURLLoaderImpl::loadAsynchronously(const WebURLRequest& request,
   DCHECK(!context_->client());
 
   context_->set_client(client);
+  LOG(INFO) << "samuong: WebURLLoaderImpl::loadAsynchronously";
   context_->Start(request, NULL);
 }
 

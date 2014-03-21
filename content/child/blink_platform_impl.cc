@@ -403,6 +403,7 @@ BlinkPlatformImpl::~BlinkPlatformImpl() {
 }
 
 WebURLLoader* BlinkPlatformImpl::createURLLoader() {
+  LOG(INFO) << "samuong: BlinkPlatformImpl::createURLLoader()";
   return new WebURLLoaderImpl;
 }
 
