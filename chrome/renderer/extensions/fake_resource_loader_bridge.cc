@@ -5,10 +5,12 @@
 #include "base/files/file_path.h"
 #include "base/file_util.h"
 #include "base/time/time.h"
+#include "chrome/renderer/extensions/dispatcher.h"
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
 #include "content/child/request_extra_data.h"
 #include "extensions/common/constants.h"
 #include "extensions/common/extension.h"
+#include "extensions/common/extension_set.h"
 #include "extensions/common/manifest_handlers/background_info.h"
 #include "net/base/mime_util.h"
 #include "webkit/common/appcache/appcache_interfaces.h"
@@ -20,6 +22,7 @@ using base::TimeTicks;
 using content::ResourceRequestBody;
 using extensions::Dispatcher;
 using extensions::Extension;
+using extensions::ExtensionSet;
 using extensions::kGeneratedBackgroundPageFilename;
 using std::string;
 using webkit_glue::ResourceLoaderBridge;
@@ -61,26 +64,30 @@ bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
   peer_ = peer;
 
   if (url_.SchemeIs("chrome-extension")) {
+    LOG(INFO) << "samuong: scheme is chrome-extension";
     if (url_path.size() > 1 &&
         url_path.substr(1) == kGeneratedBackgroundPageFilename) {
-      // look at GeneratedBackgroundPageJob in
-      // chrome/browser/extensions/extension_protocols.cc
+      LOG(INFO) << "samuong: looking for the background page...";
+      string id = url_.host();
+      const ExtensionSet* extension_set = extension_dispatcher_->extensions();
+      const Extension* extension = extension_set->GetByID(id);
+      const std::vector<std::string>& background_scripts =
+          extensions::BackgroundInfo::GetBackgroundScripts(extension);
 
       info.mime_type = "text/html";
       info.charset = "utf-8";
 
+      // this is copied from GeneratedBackgroundPageJob in
+      // chrome/browser/extensions/extension_protocols.cc
       data = "<!DOCTYPE html>\n<body>\n";
-      // need to somehow get the extension (need to set up an ExtensionSet)
-      data += "<!-- not yet implemented :( -->";
-      /*
-      const std::vector<std::string>& background_scripts =
-          extensions::BackgroundInfo::GetBackgroundScripts(extension.get());
+
       for (size_t i = 0; i < background_scripts.size(); ++i) {
         data += "<script src=\"";
         data += background_scripts[i];
         data += "\"></script>\n";
       }
-      */
+
+      LOG(INFO) << "chrome-extension: data = " << data;
 
       return true;
     } else {
