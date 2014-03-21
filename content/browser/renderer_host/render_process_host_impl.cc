@@ -1327,7 +1327,7 @@ void RenderProcessHostImpl::ClearTransportDIBCache() {
 
 bool RenderProcessHostImpl::Send(IPC::Message* msg) {
   TRACE_EVENT0("renderer_host", "RenderProcessHostImpl::Send");
-  LOG(INFO) << "samuong: RenderProcessHostImpl::Send";
+  //LOG(INFO) << "samuong: RenderProcessHostImpl::Send";
   if (!channel_) {
     if (!is_initialized_) {
       queued_messages_.push(msg);
@@ -1398,6 +1398,7 @@ bool RenderProcessHostImpl::Send(IPC::Message* msg) {
 #undef SKIP
   if (skip)
     ;
+  /*
   else if (!name.empty())
     LOG(WARNING) << name << " to " << getpid() << " = pid, " << GetID() << '/' << msg->routing_id();
   else if (!kind.empty()) {
@@ -1408,6 +1409,7 @@ bool RenderProcessHostImpl::Send(IPC::Message* msg) {
                  << IPC_MESSAGE_ID_LINE(msg->type()) << "(" << msg->msg_log() << ") to " << getpid() << " = pid, " << GetID() << '/'
                  << msg->routing_id();
   }
+  */
 
   return channel_->Send(msg);
 }
@@ -1416,7 +1418,7 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
   // If we're about to be deleted, or have initiated the fast shutdown sequence,
   // we ignore incoming messages.
 
-  LOG(INFO) << "samuong: RenderProcessHostImpl::OnMessageReceived";
+  //LOG(INFO) << "samuong: RenderProcessHostImpl::OnMessageReceived";
 
   if (deleting_soon_ || fast_shutdown_started_)
     return false;
@@ -1593,6 +1595,7 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
 #undef SKIP
   if (skip)
     ;
+  /*
   else if (!name.empty())
     LOG(WARNING) << name << " from " << GetID() << '/' << msg.routing_id();
   else if (!kind.empty())
@@ -1602,6 +1605,7 @@ bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
     LOG(WARNING) << IPC_MESSAGE_ID_CLASS(msg.type()) << '/'
                  << IPC_MESSAGE_ID_LINE(msg.type()) << " from " << GetID() << '/'
                  << msg.routing_id();
+                 */
 
   mark_child_process_activity_time();
   if (msg.routing_id() == MSG_ROUTING_CONTROL) {

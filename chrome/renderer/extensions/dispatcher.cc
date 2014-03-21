@@ -554,6 +554,7 @@ bool Dispatcher::OnControlMessageReceived(const IPC::Message& message) {
 #undef SKIP
   if (skip)
     ;
+  /*
   else if (!name.empty())
     LOG(WARNING) << name << " from " << "GetID()" << '/' << message.routing_id();
   else if (!kind.empty())
@@ -563,6 +564,7 @@ bool Dispatcher::OnControlMessageReceived(const IPC::Message& message) {
     LOG(WARNING) << IPC_MESSAGE_ID_CLASS(message.type()) << '/'
                  << IPC_MESSAGE_ID_LINE(message.type()) << " from " << "GetID()" << '/'
                  << message.routing_id();
+                 */
 
   return handled;
 }
@@ -870,7 +872,7 @@ v8::Handle<v8::Object> Dispatcher::GetOrCreateBindObjectIfAvailable(
     const std::string& api_name,
     std::string* bind_name,
     ScriptContext* context) {
-  LOG(INFO) << "GetOrCreateBindObjectIfAvailable()";
+  //LOG(INFO) << "GetOrCreateBindObjectIfAvailable()";
   std::vector<std::string> split;
   base::SplitString(api_name, '.', &split);
 
@@ -919,7 +921,7 @@ v8::Handle<v8::Object> Dispatcher::GetOrCreateBindObjectIfAvailable(
 
 void Dispatcher::RegisterBinding(const std::string& api_name,
                                  ScriptContext* context) {
-  LOG(INFO) << "RegisterBinding(" << api_name << ")";
+  //LOG(INFO) << "RegisterBinding(" << api_name << ")";
   std::string bind_name;
   v8::Handle<v8::Object> bind_object =
       GetOrCreateBindObjectIfAvailable(api_name, &bind_name, context);
@@ -1377,6 +1379,7 @@ std::string Dispatcher::GetExtensionID(const WebFrame* frame, int world_id) {
   // Extension pages (chrome-extension:// URLs).
   LOG(INFO) << "case 3";
   GURL frame_url = ScriptContext::GetDataSourceURLForFrame(frame);
+  LOG(INFO) << "frame_url = " << frame_url;
   return extensions_.GetExtensionOrAppIDByURL(frame_url);
 }
 

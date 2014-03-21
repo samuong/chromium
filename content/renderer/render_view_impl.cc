@@ -1268,6 +1268,7 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
 #undef SKIP
   if (skip)
     ;
+  /*
   else if (!name.empty())
     LOG(WARNING) << name << " to " << getpid() << " = pid, " << "GetID()" << '/' << msg->routing_id();
   else if (!kind.empty()) {
@@ -1278,6 +1279,7 @@ bool RenderViewImpl::OnMessageReceived(const IPC::Message& message) {
                  << IPC_MESSAGE_ID_LINE(msg->type()) << "(" << msg->msg_log() << ") to " << getpid() << " = pid, " << "GetID()" << '/'
                  << msg->routing_id();
   }
+  */
 
   if (!msg_is_ok) {
     // The message had a handler, but its deserialization failed.

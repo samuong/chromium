@@ -76,7 +76,7 @@ Thread::Thread(const std::string& name)
       message_loop_(NULL),
       thread_id_(kInvalidThreadId),
       name_(name) {
-  LOG(INFO) << "samuong: Thread::Thread(name = " << name << ");";
+  //LOG(INFO) << "samuong: Thread::Thread(name = " << name << ");";
 }
 
 Thread::~Thread() {
