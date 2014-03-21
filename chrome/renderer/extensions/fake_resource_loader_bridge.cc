@@ -81,6 +81,7 @@ bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
 
       return true;
     } else {
+      /*
       string extension_id = url_.host();
       Extension* extension;// = ...
       file_path = extension->path();
@@ -89,6 +90,7 @@ bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
       // XXX: make sure that Append didn't clobber extension->path() (i.e. the
       // above and below logs should be the same)
       LOG(INFO) << "extension->path() == " << extension->path().MaybeAsASCII();
+      */
     }
   } else if (url_.SchemeIs("file")) {
     //file_path = url_path;
