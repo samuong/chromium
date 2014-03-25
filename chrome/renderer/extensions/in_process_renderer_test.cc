@@ -128,6 +128,13 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
     return NULL;
   }
 
+  ExtensionMsg_Loaded_Params params(extension);
+  vector<ExtensionMsg_Loaded_Params> extensions;
+  extensions.push_back(params);
+  extension_dispatcher_->OnLoaded(extensions);
+
+  extension_dispatcher_->OnActivateExtension(extension->id());
+
   // XXX: load the chrome-extension:// url, or the file:// url?
   // the first requires the resource loader to have access to all extensions
   // the second might make it difficult to access generated pages
@@ -146,13 +153,6 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   url.append("/");
   url.append(extensions::kGeneratedBackgroundPageFilename);
   Navigate(GURL(url));
-
-  ExtensionMsg_Loaded_Params params(extension);
-  vector<ExtensionMsg_Loaded_Params> extensions;
-  extensions.push_back(params);
-  extension_dispatcher_->OnLoaded(extensions);
-
-  extension_dispatcher_->OnActivateExtension(extension->id());
 
   return extension;
 }
