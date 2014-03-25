@@ -6,10 +6,15 @@
 
 #include <vector>
 
+#include "chrome/browser/chrome_content_browser_client.h"
+#include "chrome/common/chrome_content_client.h"
 #include "chrome/common/chrome_version_info.h"
 #include "chrome/common/extensions/extension_file_util.h"
+#include "chrome/renderer/chrome_content_renderer_client.h"
+#include "chrome/renderer/chrome_mock_render_thread.h"
 #include "chrome/renderer/extensions/dispatcher.h"
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
+#include "chrome/renderer/spellchecker/spellcheck.h"
 #include "content/public/common/url_constants.h"
 #include "content/public/renderer/render_thread.h"
 #include "content/public/renderer/render_view.h"
@@ -24,6 +29,7 @@
 
 using base::FilePath;
 using content::RenderThread;
+using content::RenderViewTest;
 using chrome::VersionInfo;
 using extensions::Dispatcher;
 using extensions::Extension;
@@ -31,7 +37,7 @@ using extensions::Manifest;
 using std::string;
 using std::vector;
 
-InProcessRendererTest::InProcessRendererTest() : ChromeRenderViewTest() {
+InProcessRendererTest::InProcessRendererTest() : RenderViewTest() {
 }
 
 InProcessRendererTest::~InProcessRendererTest() { }
@@ -39,7 +45,12 @@ InProcessRendererTest::~InProcessRendererTest() { }
 void InProcessRendererTest::SetUp() {
   LOG(INFO) << "SetUp()";
 
-  ChromeRenderViewTest::SetUp();
+  chrome_render_thread_ = new ChromeMockRenderThread();
+  render_thread_.reset(chrome_render_thread_);
+
+  extension_dispatcher_ = new Dispatcher();
+
+  RenderViewTest::SetUp();
 
   // After the browser launches the renderer process, the browser's
   // ExtensionService sends a set of IPC messages to the renderer's Dispatcher.
@@ -90,6 +101,15 @@ void InProcessRendererTest::SetUp() {
   //Navigate(GURL("about:blank"));
 }
 
+void InProcessRendererTest::TearDown() {
+  LOG(INFO) << "TearDown()";
+
+  extension_dispatcher_->OnRenderProcessShutdown();
+  extension_dispatcher_ = NULL;
+
+  RenderViewTest::TearDown();
+}
+
 Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   LOG(INFO) << "LoadExtension(" << path.value() << ");";
 
@@ -137,15 +157,29 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   return extension;
 }
 
-void InProcessRendererTest::TearDown() {
-  LOG(INFO) << "TearDown()";
-  ChromeRenderViewTest::TearDown();
-}
-
 void InProcessRendererTest::InitializeBlink() {
   blink::initialize(new FakeWebKitPlatformSupport(extension_dispatcher_));
 }
 
 void InProcessRendererTest::ShutdownBlink() {
   blink::shutdown();
+}
+
+content::ContentClient* InProcessRendererTest::CreateContentClient() {
+  return new ChromeContentClient();
+}
+
+content::ContentBrowserClient*
+    InProcessRendererTest::CreateContentBrowserClient() {
+  return new chrome::ChromeContentBrowserClient();
+}
+
+content::ContentRendererClient*
+    InProcessRendererTest::CreateContentRendererClient() {
+  ChromeContentRendererClient* client = new ChromeContentRendererClient();
+  client->SetExtensionDispatcher(extension_dispatcher_);
+#if defined(ENABLE_SPELLCHECK)
+  client->SetSpellcheck(new SpellCheck());
+#endif
+  return client;
 }

@@ -8,17 +8,19 @@
 #include <string>
 
 #include "base/memory/scoped_ptr.h"
-#include "chrome/test/base/chrome_render_view_test.h"
+#include "content/public/test/render_view_test.h"
 
+class ChromeMockRenderThread;
 class FakeWebKitPlatformSupport;
 
 namespace extensions {
+  class Dispatcher;
   class Extension;
 }
 
 // XXX: maybe this should be moved to chrome/test/base?
 
-class InProcessRendererTest : public ChromeRenderViewTest {
+class InProcessRendererTest : public content::RenderViewTest {
 public:
   InProcessRendererTest();
   virtual ~InProcessRendererTest();
@@ -26,6 +28,9 @@ public:
   extensions::Extension* LoadExtension(const base::FilePath& path);
 
 protected:
+  extensions::Dispatcher* extension_dispatcher_;
+  ChromeMockRenderThread* chrome_render_thread_;
+
   scoped_ptr<FakeWebKitPlatformSupport> fake_webkit_platform_support_;
   scoped_ptr<std::map<std::string, extensions::Extension*> > extensions_;
 
@@ -33,6 +38,10 @@ protected:
   virtual void TearDown() OVERRIDE;
   virtual void InitializeBlink() OVERRIDE;
   virtual void ShutdownBlink() OVERRIDE;
+  virtual content::ContentClient* CreateContentClient() OVERRIDE;
+  virtual content::ContentBrowserClient* CreateContentBrowserClient() OVERRIDE;
+  virtual content::ContentRendererClient*
+      CreateContentRendererClient() OVERRIDE;
 };
 
 #endif
