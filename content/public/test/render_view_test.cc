@@ -361,12 +361,16 @@ void RenderViewTest::ClearHistory() {
   impl->history_page_ids_.clear();
 }
 
+// XXX: This does a browser-initiated navigation, but the usual case is probably
+// a content-initiated navigation? Maybe this should be parameterized, moved
+// elsewhere or renamed...
 void RenderViewTest::Navigate(const GURL& url) {
   FrameMsg_Navigate_Params params;
   params.page_id = -1;
   params.url = url;
   params.navigation_type = FrameMsg_Navigate_Type::NORMAL;
   RenderViewImpl* impl = static_cast<RenderViewImpl*>(view_);
+  impl->pending_navigation_params_.reset(new FrameMsg_Navigate_Params(params));
   impl->OnNavigate(params);
   GetMainFrame()->loadRequest(blink::WebURLRequest(url));
 }
