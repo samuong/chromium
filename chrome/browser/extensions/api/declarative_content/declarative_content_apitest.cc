@@ -282,16 +282,22 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
 
 IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
                        CanonicalizesPageStateMatcherCss) {
+  LOG(INFO) << "samuong: 1. WriteManifest()";
   ext_dir_.WriteManifest(kDeclarativeContentManifest);
+  LOG(INFO) << "samuong: 2. WriteFile(background.js)";
   ext_dir_.WriteFile(
       FILE_PATH_LITERAL("background.js"),
       "var PageStateMatcher = chrome.declarativeContent.PageStateMatcher;\n"
       "function Return(obj) {\n"
       "  window.domAutomationController.send('' + obj);\n"
       "}\n");
+  LOG(INFO) << "samuong: 3. LoadExtension(" << ext_dir_.unpacked_path().value()
+            << ")";
   const Extension* extension = LoadExtension(ext_dir_.unpacked_path());
   ASSERT_TRUE(extension);
 
+  LOG(INFO) << "samuong: 4. ExecuteScriptInBackgroundPage(" << extension->id()
+            << ")";
   EXPECT_EQ("input[type=\"password\"]",
             ExecuteScriptInBackgroundPage(
                 extension->id(),
@@ -299,6 +305,8 @@ IN_PROC_BROWSER_TEST_F(DeclarativeContentApiTest,
                 "    {css: [\"input[type='password']\"]});\n"
                 "Return(psm.css);"));
 
+  LOG(INFO) << "samuong: 5. ExecuteScriptInBackgroundPage(" << extension->id()
+            << ")";
   EXPECT_THAT(ExecuteScriptInBackgroundPage(
                   extension->id(),
                   "try {\n"

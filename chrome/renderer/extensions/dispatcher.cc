@@ -557,6 +557,8 @@ void Dispatcher::OnRenderProcessShutdown() {
 
 void Dispatcher::OnSetFunctionNames(
     const std::vector<std::string>& names) {
+  LOG(INFO) << "samuong: Dispatcher::OnSetFunctionNames(names.size()="
+            << names.size() << ")";
   function_names_.clear();
   for (size_t i = 0; i < names.size(); ++i)
     function_names_.insert(names[i]);
@@ -564,11 +566,14 @@ void Dispatcher::OnSetFunctionNames(
 
 void Dispatcher::OnSetSystemFont(const std::string& font_family,
                                  const std::string& font_size) {
+  LOG(INFO) << "samuong: Dispatcher::OnSetSystemFont(font_family="
+            << font_family << ", font_size=" << font_size << ")";
   system_font_family_ = font_family;
   system_font_size_ = font_size;
 }
 
 void Dispatcher::OnSetChannel(int channel) {
+  LOG(INFO) << "samuong: Dispatcher::OnSetChannel(channel=" << channel << ")";
   SetCurrentChannel(static_cast<chrome::VersionInfo::Channel>(channel));
 }
 
@@ -577,6 +582,9 @@ void Dispatcher::OnMessageInvoke(const std::string& extension_id,
                                  const std::string& function_name,
                                  const base::ListValue& args,
                                  bool user_gesture) {
+  LOG(INFO) << "samuong: Dispatcher::OnMessageInvoke(extension_id="
+            << extension_id << ", module_name=" << module_name
+            << ", function_name=" << function_name << ")";
   InvokeModuleSystemMethod(
       NULL, extension_id, module_name, function_name, args, user_gesture);
 }
@@ -587,6 +595,8 @@ void Dispatcher::OnDispatchOnConnect(
     const base::DictionaryValue& source_tab,
     const ExtensionMsg_ExternalConnectionInfo& info,
     const std::string& tls_channel_id) {
+  LOG(INFO) << "samuong: Dispatcher::OnDispatchOnConnect(target_port_id="
+            << target_port_id << ", channel_name=" << channel_name << ")";
   DCHECK(!ContainsKey(port_to_tab_id_map_, target_port_id));
   DCHECK_EQ(1, target_port_id % 2);  // target renderer ports have odd IDs.
   int sender_tab_id = -1;
@@ -606,6 +616,8 @@ void Dispatcher::OnDispatchOnConnect(
 
 void Dispatcher::OnDeliverMessage(int target_port_id,
                                   const Message& message) {
+  LOG(INFO) << "samuong: Dispatcher::OnDispatchOnConnect(target_port_id="
+            << target_port_id << ")";
   scoped_ptr<RequestSender::ScopedTabID> scoped_tab_id;
   std::map<int, int>::const_iterator it =
       port_to_tab_id_map_.find(target_port_id);
@@ -622,6 +634,8 @@ void Dispatcher::OnDeliverMessage(int target_port_id,
 
 void Dispatcher::OnDispatchOnDisconnect(int port_id,
                                         const std::string& error_message) {
+  LOG(INFO) << "samuong: Dispatcher::OnDispatchOnDisconnect(port_id="
+            << port_id << ", error_message=" << error_message << ")";
   MessagingBindings::DispatchOnDisconnect(script_context_set_.GetAll(),
                                           port_id,
                                           error_message,
@@ -630,6 +644,7 @@ void Dispatcher::OnDispatchOnDisconnect(int port_id,
 
 void Dispatcher::OnLoaded(
     const std::vector<ExtensionMsg_Loaded_Params>& loaded_extensions) {
+  LOG(INFO) << "samuong: Dispatcher::OnLoaded()";
   std::vector<ExtensionMsg_Loaded_Params>::const_iterator i;
   for (i = loaded_extensions.begin(); i != loaded_extensions.end(); ++i) {
     std::string error;
@@ -647,10 +662,13 @@ void Dispatcher::OnLoaded(
 }
 
 void Dispatcher::OnLoadedInternal(scoped_refptr<const Extension> extension) {
+  LOG(INFO) << "samuong: -> Dispatcher::OnLoadedInternal(extension.id()="
+            << extension->id() << ")";
   extensions_.Insert(extension);
 }
 
 void Dispatcher::OnUnloaded(const std::string& id) {
+  LOG(INFO) << "samuong: -> Dispatcher::OnUnloaded(id=" << id << ")";
   extensions_.Remove(id);
   active_extension_ids_.erase(id);
 
@@ -685,6 +703,12 @@ void Dispatcher::OnUnloaded(const std::string& id) {
 
 void Dispatcher::OnSetScriptingWhitelist(
     const ExtensionsClient::ScriptingWhitelist& extension_ids) {
+  LOG(INFO) << "samuong: -> Dispatcher::OnSetScriptingWhitelist("
+            "extension_ids={";
+  for (ExtensionsClient::ScriptingWhitelist::const_iterator it =
+       extension_ids.begin(); it != extension_ids.end(); it++)
+    LOG(INFO) << "samuong: ---> " << *it << ",";
+  LOG(INFO) << "samuong: })";
   ExtensionsClient::Get()->SetScriptingWhitelist(extension_ids);
 }
 
@@ -1334,6 +1358,8 @@ void Dispatcher::DidMatchCSS(
 
 
 void Dispatcher::OnActivateExtension(const std::string& extension_id) {
+  LOG(INFO) << "samuong: Dispatcher::OnActivateExtension(extension_id="
+            << extension_id << ")";
   const Extension* extension = extensions_.GetByID(extension_id);
   if (!extension) {
     // Extension was activated but was never loaded. This probably means that
@@ -1427,6 +1453,7 @@ void Dispatcher::AddOrRemoveBindings(const std::string& extension_id) {
 
 void Dispatcher::OnUpdatePermissions(
   const ExtensionMsg_UpdatePermissions_Params& params) {
+  LOG(INFO) << "samuong: Dispatcher::OnUpdatePermissions()";
   int reason_id = params.reason_id;
   const std::string& extension_id = params.extension_id;
   const APIPermissionSet& apis = params.apis;
@@ -1468,6 +1495,9 @@ void Dispatcher::OnUpdateTabSpecificPermissions(
     int tab_id,
     const std::string& extension_id,
     const URLPatternSet& origin_set) {
+  LOG(INFO) << "samuong: Dispatcher::OnUpdateTabSpecificPermissions(page_id="
+            << page_id << ", tab_id=" << tab_id << ", extension_id="
+            << extension_id <<")";
   RenderView* view = TabFinder::Find(tab_id);
 
   // For now, the message should only be sent to the render view that contains
@@ -1491,16 +1521,22 @@ void Dispatcher::OnUpdateTabSpecificPermissions(
 void Dispatcher::OnClearTabSpecificPermissions(
     int tab_id,
     const std::vector<std::string>& extension_ids) {
+  LOG(INFO) << "samuong: Dispatcher::OnClearTabSpecificPermissions(tab_id="
+            << tab_id << ")";
   for (std::vector<std::string>::const_iterator it = extension_ids.begin();
        it != extension_ids.end(); ++it) {
     const Extension* extension = extensions_.GetByID(*it);
-    if (extension)
+    if (extension) {
+      LOG(INFO) << "samuong: -> PermissionsData::ClearTabSpecificPermissions("
+                "extension->id()=" << extension->id() << ")";
       PermissionsData::ClearTabSpecificPermissions(extension, tab_id);
+    }
   }
 }
 
 void Dispatcher::OnUpdateUserScripts(
     base::SharedMemoryHandle scripts) {
+  LOG(INFO) << "samuong: Dispatcher::OnUpdateUserScripts()";
   DCHECK(base::SharedMemory::IsHandleValid(scripts)) << "Bad scripts handle";
   user_script_slave_->UpdateScripts(scripts);
   UpdateActiveExtensions();
@@ -1518,6 +1554,8 @@ void Dispatcher::UpdateActiveExtensions() {
 
 void Dispatcher::OnUsingWebRequestAPI(
     bool adblock, bool adblock_plus, bool other) {
+  LOG(INFO) << "samuong: Dispatcher::OnUsingWebRequestAPI(adblock=" << adblock
+            << ", adblock_plus=" << adblock_plus << ", other=" << other << ")";
   webrequest_adblock_ = adblock;
   webrequest_adblock_plus_ = adblock_plus;
   webrequest_other_ = other;
@@ -1525,11 +1563,15 @@ void Dispatcher::OnUsingWebRequestAPI(
 
 void Dispatcher::OnShouldSuspend(const std::string& extension_id,
                                  int sequence_id) {
+  LOG(INFO) << "samuong: Dispatcher::OnShouldSuspend(extension_id="
+            << extension_id << ", sequence_id=" << sequence_id << ")";
   RenderThread::Get()->Send(
       new ExtensionHostMsg_ShouldSuspendAck(extension_id, sequence_id));
 }
 
 void Dispatcher::OnSuspend(const std::string& extension_id) {
+  LOG(INFO) << "samuong: Dispatcher::OnSuspend(extension_id=" << extension_id
+            << ")";
   // Dispatch the suspend event. This doesn't go through the standard event
   // dispatch machinery because it requires special handling. We need to let
   // the browser know when we are starting and stopping the event dispatch, so
@@ -1540,6 +1582,8 @@ void Dispatcher::OnSuspend(const std::string& extension_id) {
 }
 
 void Dispatcher::OnCancelSuspend(const std::string& extension_id) {
+  LOG(INFO) << "samuong: Dispatcher::OnCancelSuspend(extension_id="
+            << extension_id << ")";
   DispatchEvent(extension_id, kOnSuspendCanceledEvent);
 }
 
