@@ -27,15 +27,24 @@
 #include "third_party/WebKit/public/web/WebKit.h"
 #include "ui/base/webui/web_ui_util.h"
 
+using base::DictionaryValue;
 using base::FilePath;
+using blink::initialize;
+using blink::shutdown;
+using chrome::ChromeContentBrowserClient;
+using chrome::VersionInfo;
+using content::kStandardSchemeSeparator;
 using content::RenderThread;
 using content::RenderViewTest;
-using chrome::VersionInfo;
 using extensions::Dispatcher;
 using extensions::Extension;
+using extensions::ExtensionFunctionDispatcher;
+using extensions::kExtensionScheme;
+using extensions::kGeneratedBackgroundPageFilename;
 using extensions::Manifest;
 using std::string;
 using std::vector;
+using webui::SetFontAndTextDirection;
 
 InProcessRendererTest::InProcessRendererTest() : RenderViewTest() {
 }
@@ -62,9 +71,9 @@ void InProcessRendererTest::SetUp() {
 
   extension_dispatcher_->OnSetChannel(VersionInfo::CHANNEL_UNKNOWN);
 
-  scoped_ptr<base::DictionaryValue> fonts(new base::DictionaryValue);
-  webui::SetFontAndTextDirection(fonts.get());
-  std::string font_family, font_size;
+  scoped_ptr<DictionaryValue> fonts(new DictionaryValue);
+  SetFontAndTextDirection(fonts.get());
+  string font_family, font_size;
   fonts->GetString("fontfamily", &font_family);
   fonts->GetString("fontsize", &font_size);
   extension_dispatcher_->OnSetSystemFont(font_family, font_size);
@@ -82,7 +91,7 @@ void InProcessRendererTest::SetUp() {
   //
   // We're both using the same channel so that's not why, and I have no idea
   // what the reason is. Not sure if this really matters though...
-  std::vector<std::string> function_names;
+  vector<string> function_names;
   ExtensionFunctionDispatcher::GetAllFunctionNames(&function_names);
   extension_dispatcher_->OnSetFunctionNames(function_names);
 
@@ -113,14 +122,14 @@ void InProcessRendererTest::TearDown() {
 Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   LOG(INFO) << "LoadExtension(" << path.value() << ");";
 
-  std::string error;
+  string error;
 
   // XXX: might also want the following flags:
   //  ALLOW_FILE_ACCESS = 1 << 2,
   //  FOLLOW_SYMLINKS_ANYWHERE = 1 << 5,
   //scoped_refptr<Extension> extension
   //Extension* extension
-  scoped_refptr<Extension> extension = extension_file_util::LoadExtension(
+  scoped_refptr<Extension> extension = extensions::file_util::LoadExtension(
       path, Manifest::UNPACKED, Extension::NO_FLAGS, &error);
 
   if (!error.empty()) {
@@ -146,23 +155,23 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   //LOG(INFO) << "samuong: path = " << extension->path().value();
   //Navigate(GURL(Extension->path().value()));
 
-  std::string url;
-  url.append(extensions::kExtensionScheme);
-  url.append(content::kStandardSchemeSeparator);
+  string url;
+  url.append(kExtensionScheme);
+  url.append(kStandardSchemeSeparator);
   url.append(extension->id());
   url.append("/");
-  url.append(extensions::kGeneratedBackgroundPageFilename);
+  url.append(kGeneratedBackgroundPageFilename);
   Navigate(GURL(url));
 
   return extension;
 }
 
 void InProcessRendererTest::InitializeBlink() {
-  blink::initialize(new FakeWebKitPlatformSupport(extension_dispatcher_));
+  initialize(new FakeWebKitPlatformSupport(extension_dispatcher_));
 }
 
 void InProcessRendererTest::ShutdownBlink() {
-  blink::shutdown();
+  shutdown();
 }
 
 content::ContentClient* InProcessRendererTest::CreateContentClient() {
@@ -171,7 +180,7 @@ content::ContentClient* InProcessRendererTest::CreateContentClient() {
 
 content::ContentBrowserClient*
     InProcessRendererTest::CreateContentBrowserClient() {
-  return new chrome::ChromeContentBrowserClient();
+  return new ChromeContentBrowserClient();
 }
 
 content::ContentRendererClient*
