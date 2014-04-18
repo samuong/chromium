@@ -72,10 +72,6 @@ void RequestSender::StartRequest(Source* source,
   ScriptContext* context = source->GetContext();
   LOG(INFO) << "samuong: RequestSender::StartRequest(name=" << name << ");";
 
-  if (!debug.is_open())
-    debug.open("request_sender.log");
-  debug << getpid() << ": RequestSender::StartRequest(name = " << name << ", request_id = " << request_id << ");" << std::endl;
-
   if (!context)
     return;
 
