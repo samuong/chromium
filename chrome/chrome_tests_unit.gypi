@@ -2785,6 +2785,7 @@
         # 2) test-specific support libraries:
         '../base/base.gyp:test_support_base',
         '../content/content.gyp:content_app_both',
+        '../content/content_shell_and_tests.gyp:content_webkit_unit_test_support',
         '../net/net.gyp:net',
         '../net/net.gyp:net_test_support',
         '../rlz/rlz.gyp:test_support_rlz',

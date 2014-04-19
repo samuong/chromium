@@ -9,8 +9,8 @@
 #include "content/child/child_thread.h"
 #include "content/child/simple_webmimeregistry_impl.h"
 #include "content/child/socket_stream_dispatcher.h"
-#include "content/child/webkitplatformsupport_impl.h"
 #include "content/child/websocket_bridge.h"
+#include "content/child/web_socket_stream_handle_delegate.h"
 #include "content/public/common/content_client.h"
 
 using content::SimpleWebMimeRegistryImpl;
@@ -42,7 +42,7 @@ base::StringPiece FakeWebKitPlatformSupport::GetDataResource(
 
 webkit_glue::ResourceLoaderBridge*
 FakeWebKitPlatformSupport::CreateResourceLoader(
-    const webkit_glue::ResourceLoaderBridge::RequestInfo& request_info) {
+    const content::RequestInfo& request_info) {
   LOG(INFO) << "samuong: FakeWebKitPlatformSupport::CreateResourceLoader";
   return new FakeResourceLoaderBridge(extension_dispatcher_, request_info);
 }

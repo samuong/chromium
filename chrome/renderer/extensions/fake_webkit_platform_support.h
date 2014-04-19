@@ -37,16 +37,17 @@
  */
 
 namespace content {
+  class RequestInfo;
   class SimpleWebMimeRegistryImpl;
   class WebSocketStreamHandleBridge;
+  class WebSocketStreamHandleDelegate;
 }
 
 namespace extensions {
   class Dispatcher;
 }
 
-class FakeWebKitPlatformSupport
-  : public content::WebKitPlatformSupportChildImpl {
+class FakeWebKitPlatformSupport : public content::TestWebKitPlatformSupport {
  public:
   FakeWebKitPlatformSupport(extensions::Dispatcher* extension_dispatcher);
   virtual ~FakeWebKitPlatformSupport();
@@ -56,7 +57,7 @@ class FakeWebKitPlatformSupport
   virtual base::StringPiece GetDataResource(int, ui::ScaleFactor) OVERRIDE;
 
   virtual webkit_glue::ResourceLoaderBridge* CreateResourceLoader(
-      const webkit_glue::ResourceLoaderBridge::RequestInfo&) OVERRIDE;
+      const content::RequestInfo&) OVERRIDE;
 
   virtual content::WebSocketStreamHandleBridge* CreateWebSocketStreamBridge(
       blink::WebSocketStreamHandle* handle,

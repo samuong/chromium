@@ -8,6 +8,8 @@
 #include "chrome/renderer/extensions/dispatcher.h"
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
 #include "content/child/request_extra_data.h"
+#include "content/child/request_info.h"
+#include "content/public/child/request_peer.h"
 #include "extensions/common/constants.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/extension_set.h"
@@ -20,6 +22,7 @@ using base::ReadFileToString;
 using base::Time;
 using base::TimeTicks;
 using content::ResourceRequestBody;
+using content::RequestPeer;
 using extensions::Dispatcher;
 using extensions::Extension;
 using extensions::ExtensionSet;
@@ -33,7 +36,7 @@ using webkit_glue::ResourceResponseInfo;
 
 FakeResourceLoaderBridge::FakeResourceLoaderBridge(
     Dispatcher* extension_dispatcher,
-    const ResourceLoaderBridge::RequestInfo& request_info)
+    const content::RequestInfo& request_info)
     : extension_dispatcher_(extension_dispatcher),
       peer_(NULL) {
   LOG(WARNING) << "samuong: FakeResourceLoaderBridge()";
@@ -50,7 +53,7 @@ void FakeResourceLoaderBridge::SetRequestBody(
   LOG(WARNING) << "samuong: SetRequestBody()";
 }
 
-bool FakeResourceLoaderBridge::Start(ResourceLoaderBridge::Peer* peer) {
+bool FakeResourceLoaderBridge::Start(RequestPeer* peer) {
   LOG(WARNING) << "samuong: Start()";
 
   string url_path = url_.path();
@@ -129,12 +132,11 @@ void FakeResourceLoaderBridge::SetDefersLoading(bool value) {
 }
 
 void FakeResourceLoaderBridge::DidChangePriority(
-    net::RequestPriority new_priority) {
+    net::RequestPriority new_priority, int intra_priority_value) {
   LOG(WARNING) << "samuong: DidChangePriority()";
 }
 
-void FakeResourceLoaderBridge::SyncLoad(
-    ResourceLoaderBridge::SyncLoadResponse* response) {
+void FakeResourceLoaderBridge::SyncLoad(content::SyncLoadResponse* response) {
   LOG(WARNING) << "samuong: SyncLoad()";
   // SyncLoadResponse extends ResourceResponseInfo
   // check out GetInfoFromDataURL in webkit/child/weburlloader_impl.cc for

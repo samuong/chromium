@@ -11,35 +11,39 @@
 #include "url/gurl.h"
 #include "webkit/child/resource_loader_bridge.h"
 
+namespace content {
+  class RequestInfo;
+  class RequestPeer;
+}
+
 namespace extensions {
   class Dispatcher;
 }
 
 class FakeResourceLoaderBridge : public webkit_glue::ResourceLoaderBridge {
  public:
-  FakeResourceLoaderBridge(
-      extensions::Dispatcher* dispatcher,
-      const webkit_glue::ResourceLoaderBridge::RequestInfo& request_info);
+  FakeResourceLoaderBridge(extensions::Dispatcher* dispatcher,
+                           const content::RequestInfo& request_info);
 
   virtual ~FakeResourceLoaderBridge();
 
   virtual void SetRequestBody(content::ResourceRequestBody* request_body)
       OVERRIDE;
 
-  virtual bool Start(webkit_glue::ResourceLoaderBridge::Peer* peer) OVERRIDE;
+  virtual bool Start(content::RequestPeer* peer) OVERRIDE;
 
   virtual void Cancel() OVERRIDE;
 
   virtual void SetDefersLoading(bool value) OVERRIDE;
 
-  virtual void DidChangePriority(net::RequestPriority new_priority) OVERRIDE;
+  virtual void DidChangePriority(net::RequestPriority new_priority,
+                                 int intra_priority_value) OVERRIDE;
 
-  virtual void SyncLoad(
-      webkit_glue::ResourceLoaderBridge::SyncLoadResponse* response) OVERRIDE;
+  virtual void SyncLoad(content::SyncLoadResponse* response) OVERRIDE;
 
  private:
   extensions::Dispatcher* extension_dispatcher_;
-  webkit_glue::ResourceLoaderBridge::Peer* peer_;
+  content::RequestPeer* peer_;
 
   // XXX: just hold on to the RequestInfo object instead?
   std::string method_;
