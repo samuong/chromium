@@ -11,7 +11,8 @@
 #include "chrome/common/chrome_version_info.h"
 #include "chrome/renderer/chrome_content_renderer_client.h"
 #include "chrome/renderer/chrome_mock_render_thread.h"
-#include "chrome/renderer/extensions/dispatcher.h"
+#include "chrome/renderer/extensions/chrome_extensions_dispatcher_delegate.h"
+#include "chrome/renderer/extensions/fake_child_thread.h"
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
 #include "chrome/renderer/spellchecker/spellcheck.h"
 #include "content/public/common/url_constants.h"
@@ -23,6 +24,7 @@
 #include "extensions/common/extension_messages.h"
 #include "extensions/common/file_util.h"
 #include "extensions/common/manifest.h"
+#include "extensions/renderer/dispatcher.h"
 #include "third_party/WebKit/public/platform/Platform.h"
 #include "third_party/WebKit/public/web/WebKit.h"
 #include "ui/base/webui/web_ui_util.h"
@@ -34,6 +36,7 @@ using blink::shutdown;
 using chrome::ChromeContentBrowserClient;
 using chrome::VersionInfo;
 using content::kStandardSchemeSeparator;
+using content::ChildThread;
 using content::RenderThread;
 using content::RenderViewTest;
 using extensions::Dispatcher;
@@ -57,7 +60,11 @@ void InProcessRendererTest::SetUp() {
   chrome_render_thread_ = new ChromeMockRenderThread();
   render_thread_.reset(chrome_render_thread_);
 
-  extension_dispatcher_ = new Dispatcher();
+  // XXX: this is now done in CreateContentRendererClient(), is this too
+  // early/late?
+  //extension_dispatcher_ = new Dispatcher();
+
+  new FakeChildThread(extension_dispatcher_);
 
   RenderViewTest::SetUp();
 
@@ -185,8 +192,10 @@ content::ContentBrowserClient*
 
 content::ContentRendererClient*
     InProcessRendererTest::CreateContentRendererClient() {
+  extension_dispatcher_delegate_.reset(new ChromeExtensionsDispatcherDelegate());
+  extension_dispatcher_ = new Dispatcher(extension_dispatcher_delegate_.get());
   ChromeContentRendererClient* client = new ChromeContentRendererClient();
-  client->SetExtensionDispatcher(extension_dispatcher_);
+  client->SetExtensionDispatcherForTest(extension_dispatcher_);
 #if defined(ENABLE_SPELLCHECK)
   client->SetSpellcheck(new SpellCheck());
 #endif

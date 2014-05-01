@@ -198,7 +198,10 @@ void RenderViewTest::SetUp() {
   if (!ResourceBundle::HasSharedInstance())
     ResourceBundle::InitSharedInstanceWithLocale("en-US", NULL);
 
-  mock_process_.reset(new MockRenderProcess);
+  // Subclasses can set mock_process_ with their own implementation before
+  // calling RenderViewTest::SetUp().
+  if (!mock_process_)
+    mock_process_.reset(new MockRenderProcess);
 
   // This needs to pass the mock render thread to the view.
   RenderViewImpl* view =

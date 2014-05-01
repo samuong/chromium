@@ -77,6 +77,7 @@ ChildThread* ChildProcess::main_thread() {
 }
 
 void ChildProcess::set_main_thread(ChildThread* thread) {
+  LOG(INFO) << "ChildProcess::set_main_thread()";
   main_thread_.reset(thread);
 }
 

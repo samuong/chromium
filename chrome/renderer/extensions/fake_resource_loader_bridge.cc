@@ -5,7 +5,6 @@
 #include "base/files/file_path.h"
 #include "base/file_util.h"
 #include "base/time/time.h"
-#include "chrome/renderer/extensions/dispatcher.h"
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
 #include "content/child/request_extra_data.h"
 #include "content/child/request_info.h"
@@ -14,6 +13,7 @@
 #include "extensions/common/extension.h"
 #include "extensions/common/extension_set.h"
 #include "extensions/common/manifest_handlers/background_info.h"
+#include "extensions/renderer/dispatcher.h"
 #include "net/base/mime_util.h"
 #include "webkit/common/appcache/appcache_interfaces.h"
 
