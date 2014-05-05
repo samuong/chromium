@@ -12,6 +12,7 @@
 #include "content/child/websocket_bridge.h"
 #include "content/child/web_socket_stream_handle_delegate.h"
 #include "content/public/common/content_client.h"
+#include "webkit/child/resource_loader_bridge.h"
 
 using content::SimpleWebMimeRegistryImpl;
 using extensions::Dispatcher;

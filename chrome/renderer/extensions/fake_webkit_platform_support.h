@@ -47,6 +47,10 @@ namespace extensions {
   class Dispatcher;
 }
 
+namespace webkit_glue {
+  class ResourceLoaderBridge;
+}
+
 class FakeWebKitPlatformSupport : public content::TestWebKitPlatformSupport {
  public:
   FakeWebKitPlatformSupport(extensions::Dispatcher* extension_dispatcher);
