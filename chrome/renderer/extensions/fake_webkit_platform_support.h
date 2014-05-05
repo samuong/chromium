@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "content/child/blink_platform_impl.h"
+#include "content/test/test_webkit_platform_support.h"
 
 /*
  * TODO(samuong): go back and reevaluate this decision.
@@ -47,7 +47,7 @@ namespace extensions {
   class Dispatcher;
 }
 
-class FakeWebKitPlatformSupport : public content::BlinkPlatformImpl {
+class FakeWebKitPlatformSupport : public content::TestWebKitPlatformSupport {
  public:
   FakeWebKitPlatformSupport(extensions::Dispatcher* extension_dispatcher);
   virtual ~FakeWebKitPlatformSupport();

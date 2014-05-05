@@ -2839,6 +2839,10 @@
         'renderer/extensions/in_process_renderer_test.cc',
         'renderer/extensions/in_process_renderer_test_unittest.cc',
         'test/base/chrome_render_view_test.cc',
+
+        '../content/test/test_webkit_platform_support.cc',
+        '../content/test/mock_webclipboard_impl.cc',
+        '../content/test/web_layer_tree_view_impl_for_testing.cc',
       ],
       'conditions': [
         ['OS=="win" and component!="shared_library"', {
