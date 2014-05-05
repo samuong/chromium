@@ -177,11 +177,14 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
 }
 
 void InProcessRendererTest::InitializeBlink() {
-  initialize(new FakeWebKitPlatformSupport(extension_dispatcher_));
+  // XXX: TestWebKitPlatformSupport already calls blink::initialize()
+  //initialize(new FakeWebKitPlatformSupport(extension_dispatcher_));
+  fake_webkit_platform_support_.reset(new FakeWebKitPlatformSupport(
+      extension_dispatcher_));
 }
 
 void InProcessRendererTest::ShutdownBlink() {
-  shutdown();
+  //shutdown();
 }
 
 content::ContentClient* InProcessRendererTest::CreateContentClient() {
