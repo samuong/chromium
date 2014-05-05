@@ -70,22 +70,10 @@ class FakeWebKitPlatformSupport : public content::TestWebKitPlatformSupport {
   virtual blink::WebSandboxSupport* sandboxSupport() OVERRIDE;
 
   // Must return non-null.
-  virtual blink::WebClipboard* clipboard() OVERRIDE;
-
-  // Must return non-null.
-  virtual blink::WebFileUtilities* fileUtilities() OVERRIDE;
-
-  // Must return non-null.
-  virtual blink::WebMimeRegistry* mimeRegistry() OVERRIDE;
-
-  // Must return non-null.
   virtual blink::WebBlobRegistry* blobRegistry() OVERRIDE;
 
   // Must return non-null.
   virtual blink::WebFileSystem* fileSystem() OVERRIDE;
-
-  // Must return non-null.
-  virtual blink::WebIDBFactory* idbFactory() OVERRIDE;
 
  protected:
  private:

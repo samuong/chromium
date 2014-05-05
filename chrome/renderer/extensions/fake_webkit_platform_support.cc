@@ -63,21 +63,6 @@ blink::WebSandboxSupport* FakeWebKitPlatformSupport::sandboxSupport() {
   return NULL;
 }
 
-blink::WebClipboard* FakeWebKitPlatformSupport::clipboard() {
-  LOG(WARNING) << "samuong: " << "clipboard() returning null";
-  return NULL;
-}
-
-blink::WebFileUtilities* FakeWebKitPlatformSupport::fileUtilities() {
-  LOG(WARNING) << "samuong: " << "fileUtilities() returning null";
-  return NULL;
-}
-
-blink::WebMimeRegistry* FakeWebKitPlatformSupport::mimeRegistry() {
-  LOG(WARNING) << "samuong: " << "mimeRegistry() returning mime_registry_";
-  return mime_registry_.get();
-}
-
 blink::WebBlobRegistry* FakeWebKitPlatformSupport::blobRegistry() {
   LOG(WARNING) << "samuong: " << "blobRegistry() returning null";
   return NULL;
@@ -85,10 +70,5 @@ blink::WebBlobRegistry* FakeWebKitPlatformSupport::blobRegistry() {
 
 blink::WebFileSystem* FakeWebKitPlatformSupport::fileSystem() {
   LOG(WARNING) << "samuong: " << "fileSystem() returning null";
-  return NULL;
-}
-
-blink::WebIDBFactory* FakeWebKitPlatformSupport::idbFactory() {
-  LOG(WARNING) << "samuong: " << "idbFactory() returning null";
   return NULL;
 }
