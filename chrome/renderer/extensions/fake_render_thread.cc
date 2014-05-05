@@ -13,9 +13,7 @@ using content::RequestInfo;
 using extensions::Dispatcher;
 using webkit_glue::ResourceLoaderBridge;
 
-FakeRenderThread::FakeRenderThread()
-  : MockRenderThread(),
-    ChildThread() {}
+FakeRenderThread::FakeRenderThread() : MockRenderThread() {}
 
 FakeRenderThread::~FakeRenderThread() {}
 

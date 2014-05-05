@@ -6,7 +6,6 @@
 #define CHROME_RENDERER_EXTENSIONS_FAKE_RENDER_THREAD_H_
 
 #include "content/public/test/mock_render_thread.h"
-#include "content/child/child_thread.h"
 
 namespace content {
   class RequestInfo;
@@ -20,8 +19,7 @@ namespace webkit_glue {
   class ResourceLoaderBridge;
 }
 
-class FakeRenderThread : public content::MockRenderThread,
-                        public content::ChildThread {
+class FakeRenderThread : public content::MockRenderThread {
  public:
   FakeRenderThread();
   virtual ~FakeRenderThread();
