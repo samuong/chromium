@@ -70,12 +70,6 @@ TEST_F(InProcessRendererTestTest, LoadFileURL) {
   base::ScopedTempDir dir;
   EXPECT_TRUE(dir.CreateUniqueTempDir());
 
-  // Q - why isn't this trying to use fake resource loader?
-  // A - broken because the url load request is sent to the browser process
-  // (since it determines that we should fork a new renderer process)
-  // see void RenderViewImpl::OpenURL(WebFrame* frame,
-  // need to intercept Send(new ViewHostMsg_OpenURL(routing_id_, params));
-  // will fix this later, as i'm not convinced this is needed for extensions
   std::string kTestHtml("<input type=\"text\" id=\"exists\"/>");
   base::FilePath path = dir.path().Append("test.html");
   base::WriteFile(path, kTestHtml.c_str(), kTestHtml.size());
@@ -124,8 +118,6 @@ TEST_F(InProcessRendererTestTest, LoadExtension) {
 
   LoadExtension(extension_dir.unpacked_path());
 
-  // XXX: somehow this doesn't get to RequestSender::StartRequest(), so need to
-  // figure out how the renderer invokes the browser process extension code
   int result = 0;
   const string16& script = ASCIIToUTF16("chrome.app.window.current().getBounds().height");
   EXPECT_TRUE(ExecuteJavaScriptAndReturnIntValue(script, &result));

@@ -14,19 +14,6 @@ using base::ASCIIToUTF16;
 using chrome::VersionInfo;
 using extensions::ScopedCurrentChannel;
 
-/*
-#include "base/logging.h"
-#include "chrome/browser/extensions/extension_action.h"
-#include "chrome/browser/extensions/extension_action_manager.h"
-#include "chrome/browser/extensions/extension_apitest.h"
-#include "chrome/browser/extensions/extension_tab_util.h"
-#include "chrome/browser/extensions/extension_test_message_listener.h"
-#include "chrome/browser/ui/browser_window.h"
-#include "chrome/browser/ui/omnibox/location_bar.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "content/public/test/browser_test_utils.h"
-*/
-
 namespace extensions {
 namespace {
 
@@ -99,51 +86,6 @@ TEST_F(DeclarativeContentUnitTest, CanonicalizesPageStateMatcherCss) {
                    ").css;"),
       &result));
   EXPECT_EQ("input[type=\"password\"]", result);
-
-  // XXX: stop right here, since the other tests are failing right now anyway
-  // reenable when the above is fixed
-  return;
-
-#if 0
-  EXPECT_THAT(ExecuteScriptInBackgroundPage(
-                  extension->id(),
-                  "try {\n"
-                  "  new PageStateMatcher({css: 'Not-an-array'});\n"
-                  "  Return('Failed to throw');\n"
-                  "} catch (e) {\n"
-                  "  Return(e.message);\n"
-                  "}\n"),
-              testing::ContainsRegex("css.*Expected 'array'"));
-  EXPECT_THAT(ExecuteScriptInBackgroundPage(
-                  extension->id(),
-                  "try {\n"
-                  "  new PageStateMatcher({css: [null]});\n"  // Not a string.
-                  "  Return('Failed to throw');\n"
-                  "} catch (e) {\n"
-                  "  Return(e.message);\n"
-                  "}\n"),
-              testing::ContainsRegex("css\\.0.*Expected 'string'"));
-  EXPECT_THAT(ExecuteScriptInBackgroundPage(
-                  extension->id(),
-                  "try {\n"
-                  // Invalid CSS:
-                  "  new PageStateMatcher({css: [\"input''\"]});\n"
-                  "  Return('Failed to throw');\n"
-                  "} catch (e) {\n"
-                  "  Return(e.message);\n"
-                  "}\n"),
-              testing::ContainsRegex("valid.*: input''$"));
-  EXPECT_THAT(ExecuteScriptInBackgroundPage(
-                  extension->id(),
-                  "try {\n"
-                  // "Complex" selector:
-                  "  new PageStateMatcher({css: ['div input']});\n"
-                  "  Return('Failed to throw');\n"
-                  "} catch (e) {\n"
-                  "  Return(e.message);\n"
-                  "}\n"),
-              testing::ContainsRegex("compound selector.*: div input$"));
-#endif
 }
 
 } // namespace

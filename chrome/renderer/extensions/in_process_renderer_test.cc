@@ -100,13 +100,13 @@ void InProcessRendererTest::SetUp() {
   // ttsEngine.*
   //
   // We're both using the same channel so that's not why, and I have no idea
-  // what the reason is. Not sure if this really matters though...
+  // what the reason is. This shouldn't matter for our purposes though.
   vector<string> function_names;
   ExtensionFunctionDispatcher::GetAllFunctionNames(&function_names);
   extension_dispatcher_->OnSetFunctionNames(function_names);
 
-  // XXX: browser_tests loads a few extensions here, which we don't care about
-  // (right?). They include:
+  // XXX: browser_tests loads a few extensions here, which we don't care about.
+  // They include:
   //
   // kgejglhpjiefppelpmljglcjbhoiplfn - ChromeVox
   // angkfkebojeancgemegoedelbnjgcgme - Discover DevTools Companion
@@ -153,17 +153,6 @@ Extension* InProcessRendererTest::LoadExtension(const FilePath& path) {
   extension_dispatcher_->OnLoaded(extensions);
 
   extension_dispatcher_->OnActivateExtension(extension->id());
-
-  // XXX: load the chrome-extension:// url, or the file:// url?
-  // the first requires the resource loader to have access to all extensions
-  // the second might make it difficult to access generated pages
-  // might not need to have a concept of loading extensions, so could just make
-  // all pages load with the blessed webpage context?
-  // - not possible without modifying extensions::Dispatcher
-  //
-  //Navigate(extension_->GetResourceURL("/_generated_background_page.html"));
-  //LOG(INFO) << "samuong: path = " << extension->path().value();
-  //Navigate(GURL(Extension->path().value()));
 
   string url;
   url.append(kExtensionScheme);
