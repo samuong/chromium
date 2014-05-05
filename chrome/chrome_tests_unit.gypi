@@ -2833,7 +2833,7 @@
         '../components/autofill/content/renderer/test_password_generation_agent.cc',
         'browser/extensions/api/declarative_content/declarative_content_unittest.cc',
         'browser/extensions/test_extension_dir.cc',
-        'renderer/extensions/fake_child_thread.cc',
+        'renderer/extensions/fake_render_thread.cc',
         'renderer/extensions/fake_resource_loader_bridge.cc',
         'renderer/extensions/fake_webkit_platform_support.cc',
         'renderer/extensions/in_process_renderer_test.cc',

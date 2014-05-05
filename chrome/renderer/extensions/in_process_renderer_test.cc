@@ -12,7 +12,7 @@
 #include "chrome/renderer/chrome_content_renderer_client.h"
 #include "chrome/renderer/chrome_mock_render_thread.h"
 #include "chrome/renderer/extensions/chrome_extensions_dispatcher_delegate.h"
-#include "chrome/renderer/extensions/fake_child_thread.h"
+#include "chrome/renderer/extensions/fake_render_thread.h"
 #include "chrome/renderer/extensions/fake_webkit_platform_support.h"
 #include "chrome/renderer/spellchecker/spellcheck.h"
 #include "content/public/common/url_constants.h"
@@ -62,7 +62,7 @@ void InProcessRendererTest::SetUp() {
 
   mock_process_.reset(new MockRenderProcess());
 
-  FakeChildThread* render_thread = new FakeChildThread();
+  FakeRenderThread* render_thread = new FakeRenderThread();
   render_thread_.reset(render_thread);
 
   DispatcherDelegate* delegate = new ChromeExtensionsDispatcherDelegate();

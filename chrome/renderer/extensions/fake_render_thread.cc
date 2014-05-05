@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "chrome/renderer/extensions/fake_child_thread.h"
+#include "chrome/renderer/extensions/fake_render_thread.h"
 
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
 #include "content/child/request_info.h"
@@ -13,17 +13,17 @@ using content::RequestInfo;
 using extensions::Dispatcher;
 using webkit_glue::ResourceLoaderBridge;
 
-FakeChildThread::FakeChildThread()
+FakeRenderThread::FakeRenderThread()
   : MockRenderThread(),
     ChildThread() {}
 
-FakeChildThread::~FakeChildThread() {}
+FakeRenderThread::~FakeRenderThread() {}
 
-void FakeChildThread::set_dispatcher(Dispatcher* extension_dispatcher) {
+void FakeRenderThread::set_dispatcher(Dispatcher* extension_dispatcher) {
   extension_dispatcher_ = extension_dispatcher;
 }
 
-ResourceLoaderBridge* FakeChildThread::CreateBridge(
+ResourceLoaderBridge* FakeRenderThread::CreateBridge(
     const RequestInfo& request_info) {
   return new FakeResourceLoaderBridge(extension_dispatcher_, request_info);
 }
