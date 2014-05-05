@@ -29,10 +29,7 @@ public:
   extensions::Extension* LoadExtension(const base::FilePath& path);
 
 protected:
-  scoped_ptr<extensions::DispatcherDelegate> extension_dispatcher_delegate_;
   extensions::Dispatcher* extension_dispatcher_;
-  ChromeMockRenderThread* chrome_render_thread_;
-
   scoped_ptr<FakeWebKitPlatformSupport> fake_webkit_platform_support_;
   scoped_ptr<std::map<std::string, extensions::Extension*> > extensions_;
 

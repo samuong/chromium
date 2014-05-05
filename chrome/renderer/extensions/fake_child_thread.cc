@@ -13,12 +13,15 @@ using content::RequestInfo;
 using extensions::Dispatcher;
 using webkit_glue::ResourceLoaderBridge;
 
-FakeChildThread::FakeChildThread(Dispatcher* extension_dispatcher)
+FakeChildThread::FakeChildThread()
   : MockRenderThread(),
-    ChildThread(),
-    extension_dispatcher_(extension_dispatcher) {}
+    ChildThread() {}
 
 FakeChildThread::~FakeChildThread() {}
+
+void FakeChildThread::set_dispatcher(Dispatcher* extension_dispatcher) {
+  extension_dispatcher_ = extension_dispatcher;
+}
 
 ResourceLoaderBridge* FakeChildThread::CreateBridge(
     const RequestInfo& request_info) {

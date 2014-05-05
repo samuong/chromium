@@ -23,9 +23,9 @@ namespace webkit_glue {
 class FakeChildThread : public content::MockRenderThread,
                         public content::ChildThread {
  public:
-  FakeChildThread(extensions::Dispatcher* extension_dispatcher);
+  FakeChildThread();
   virtual ~FakeChildThread();
-
+  void set_dispatcher(extensions::Dispatcher* extension_dispatcher);
   virtual webkit_glue::ResourceLoaderBridge* CreateBridge(
       const content::RequestInfo& request_info);
 

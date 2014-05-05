@@ -18,6 +18,7 @@
 #include "content/public/common/url_constants.h"
 #include "content/public/renderer/render_thread.h"
 #include "content/public/renderer/render_view.h"
+#include "content/test/mock_render_process.h"
 #include "extensions/browser/extension_function_dispatcher.h"
 #include "extensions/common/constants.h"
 #include "extensions/common/extension.h"
@@ -35,11 +36,13 @@ using blink::initialize;
 using blink::shutdown;
 using chrome::ChromeContentBrowserClient;
 using chrome::VersionInfo;
-using content::kStandardSchemeSeparator;
 using content::ChildThread;
+using content::kStandardSchemeSeparator;
+using content::MockRenderProcess;
 using content::RenderThread;
 using content::RenderViewTest;
 using extensions::Dispatcher;
+using extensions::DispatcherDelegate;
 using extensions::Extension;
 using extensions::ExtensionFunctionDispatcher;
 using extensions::kExtensionScheme;
@@ -57,14 +60,14 @@ InProcessRendererTest::~InProcessRendererTest() { }
 void InProcessRendererTest::SetUp() {
   LOG(INFO) << "SetUp()";
 
-  chrome_render_thread_ = new ChromeMockRenderThread();
-  render_thread_.reset(chrome_render_thread_);
+  mock_process_.reset(new MockRenderProcess());
 
-  // XXX: this is now done in CreateContentRendererClient(), is this too
-  // early/late?
-  //extension_dispatcher_ = new Dispatcher();
+  FakeChildThread* render_thread = new FakeChildThread();
+  render_thread_.reset(render_thread);
 
-  new FakeChildThread(extension_dispatcher_);
+  DispatcherDelegate* delegate = new ChromeExtensionsDispatcherDelegate();
+  extension_dispatcher_ = new Dispatcher(delegate);
+  render_thread->set_dispatcher(extension_dispatcher_);
 
   RenderViewTest::SetUp();
 
@@ -192,8 +195,6 @@ content::ContentBrowserClient*
 
 content::ContentRendererClient*
     InProcessRendererTest::CreateContentRendererClient() {
-  extension_dispatcher_delegate_.reset(new ChromeExtensionsDispatcherDelegate());
-  extension_dispatcher_ = new Dispatcher(extension_dispatcher_delegate_.get());
   ChromeContentRendererClient* client = new ChromeContentRendererClient();
   client->SetExtensionDispatcherForTest(extension_dispatcher_);
 #if defined(ENABLE_SPELLCHECK)
