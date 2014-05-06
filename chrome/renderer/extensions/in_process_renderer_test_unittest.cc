@@ -4,7 +4,6 @@
 
 #include "base/files/scoped_temp_dir.h"
 #include "base/strings/utf_string_conversions.h"
-#include "chrome/browser/extensions/test_extension_dir.h"
 #include "chrome/common/chrome_version_info.h"
 #include "chrome/common/extensions/features/feature_channel.h"
 #include "chrome/renderer/extensions/in_process_renderer_test.h"
@@ -89,40 +88,6 @@ TEST_F(InProcessRendererTestTest, LoadFileURL) {
 
   gfx::Rect doesnt_exist = GetElementBounds("doesnt_exist");
   EXPECT_TRUE(doesnt_exist.IsEmpty());
-}
-
-TEST_F(InProcessRendererTestTest, LoadExtension) {
-  TestExtensionDir extension_dir;
-
-  chrome::VersionInfo::Channel channel = extensions::GetCurrentChannel();
-  LOG(INFO) << "samuong: channel = " << channel;
-
-  const char kManifest[] =
-    "{\n"
-    "  \"name\": \"Extension unit test test\",\n"
-    "  \"version\": \"0.1\",\n"
-    "  \"manifest_version\": 2,\n"
-    "  \"description\": \"blah\",\n"
-    "  \"background\": { \"scripts\": [\"background.js\"] },\n"
-    "  \"permissions\": [\"history\", \"app.window\"],\n"
-    "  \"page_action\": {}\n"
-    "}\n";
-
-  const char kBackgroundJs[] =
-    "chrome.runtime.getPlatformInfo(function(platformInfo) {"
-    "  console.log(JSON.stringify(platformInfo));"
-    "}";
-
-  extension_dir.WriteManifest(kManifest);
-  extension_dir.WriteFile(FILE_PATH_LITERAL("background.js"), kBackgroundJs);
-
-  LoadExtension(extension_dir.unpacked_path());
-
-  int result = 0;
-  const string16& script = ASCIIToUTF16("chrome.app.window.current().getBounds().height");
-  EXPECT_TRUE(ExecuteJavaScriptAndReturnIntValue(script, &result));
-  std::cout << "=====> script = " << script << std::endl;
-  std::cout << "=====> result = " << result << std::endl;
 }
 
 }
