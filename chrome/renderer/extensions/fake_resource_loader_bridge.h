@@ -7,7 +7,6 @@
 
 #include <string>
 
-#include "content/common/resource_messages.h"
 #include "url/gurl.h"
 #include "webkit/child/resource_loader_bridge.h"
 

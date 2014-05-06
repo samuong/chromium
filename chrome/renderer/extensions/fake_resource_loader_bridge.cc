@@ -6,7 +6,6 @@
 #include "base/file_util.h"
 #include "base/time/time.h"
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
-#include "content/child/request_extra_data.h"
 #include "content/child/request_info.h"
 #include "content/public/child/request_peer.h"
 #include "extensions/common/constants.h"
@@ -16,6 +15,7 @@
 #include "extensions/renderer/dispatcher.h"
 #include "net/base/mime_util.h"
 #include "webkit/common/appcache/appcache_interfaces.h"
+#include "webkit/common/resource_response_info.h"
 
 using base::FilePath;
 using base::ReadFileToString;

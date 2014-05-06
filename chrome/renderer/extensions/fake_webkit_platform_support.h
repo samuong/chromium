@@ -78,5 +78,4 @@ class FakeWebKitPlatformSupport : public content::TestWebKitPlatformSupport {
  protected:
  private:
   extensions::Dispatcher* extension_dispatcher_;
-  scoped_ptr<content::SimpleWebMimeRegistryImpl> mime_registry_;
 };

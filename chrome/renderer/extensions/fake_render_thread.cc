@@ -5,7 +5,6 @@
 #include "chrome/renderer/extensions/fake_render_thread.h"
 
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
-#include "content/child/request_info.h"
 #include "extensions/renderer/dispatcher.h"
 #include "webkit/child/resource_loader_bridge.h"
 

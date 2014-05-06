@@ -6,11 +6,6 @@
 
 #include "base/command_line.h"
 #include "chrome/renderer/extensions/fake_resource_loader_bridge.h"
-#include "content/child/child_thread.h"
-#include "content/child/simple_webmimeregistry_impl.h"
-#include "content/child/socket_stream_dispatcher.h"
-#include "content/child/websocket_bridge.h"
-#include "content/child/web_socket_stream_handle_delegate.h"
 #include "content/public/common/content_client.h"
 #include "webkit/child/resource_loader_bridge.h"
 
@@ -19,8 +14,7 @@ using extensions::Dispatcher;
 
 FakeWebKitPlatformSupport::FakeWebKitPlatformSupport(
     Dispatcher* extension_dispatcher)
-    : extension_dispatcher_(extension_dispatcher),
-      mime_registry_(new SimpleWebMimeRegistryImpl()) {
+    : extension_dispatcher_(extension_dispatcher) {
 }
 
 FakeWebKitPlatformSupport::~FakeWebKitPlatformSupport() {
