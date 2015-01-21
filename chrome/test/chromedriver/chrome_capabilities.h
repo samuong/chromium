@@ -14,7 +14,7 @@
 class ChromeCapabilities : public Capabilities {
  public:
   ChromeCapabilities();
-  ~ChromeCapabilities();
+  ~ChromeCapabilities() override;
 
  protected:
   Status DeduceBrowserOptions() override;

@@ -19,8 +19,7 @@ class Status;
 class DeviceManager;
 
 // TODO(craigdh): Remove once Chromedriver no longer supports pre-m33 Chrome.
-const char* const kChromeCmdLineFileBeforeM33 =
-    "/data/local/chrome-command-line";
+extern const char kChromeCmdLineFileBeforeM33[];
 
 class Device {
  public:

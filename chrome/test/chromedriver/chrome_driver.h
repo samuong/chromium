@@ -10,7 +10,7 @@
 class ChromeDriver : public Driver {
  public:
   ChromeDriver() {}
-  ~ChromeDriver() {}
+  ~ChromeDriver() override {}
 
   std::unique_ptr<Capabilities> CreateCapabilities() override;
 
