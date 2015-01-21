@@ -6,9 +6,11 @@
 
 #include "base/strings/stringprintf.h"
 #include "base/values.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/chrome/browser_info.h"
 #include "chrome/test/chromedriver/chrome/devtools_client.h"
 #include "chrome/test/chromedriver/chrome/status.h"
+
 
 NavigationTracker::NavigationTracker(DevToolsClient* client,
                                      const BrowserInfo* browser_info)
@@ -119,7 +121,7 @@ Status NavigationTracker::OnEvent(DevToolsClient* client,
     // change.
     bool expecting_single_stop_event = false;
 
-    if (browser_info_->browser_name == "chrome") {
+    if (browser_info_->browser_name == Driver::browser_name) {
       // If we're talking to a version of Chrome with an old build number, we
       // are using a branched version of Blink which does not contain 170248
       // (even if blink_revision > 170248).

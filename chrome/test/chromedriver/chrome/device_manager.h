@@ -18,14 +18,22 @@ class Adb;
 class Status;
 class DeviceManager;
 
+// TODO(craigdh): Remove once Chromedriver no longer supports pre-m33 Chrome.
+const char* const kChromeCmdLineFileBeforeM33 =
+    "/data/local/chrome-command-line";
+
 class Device {
  public:
   ~Device();
 
   Status SetUp(const std::string& package,
                const std::string& activity,
+               const std::string& known_activity,
                const std::string& process,
                const std::string& args,
+               const std::string& command_line_file,
+               const std::string& device_socket,
+               const std::string& exec_name,
                bool use_running_app,
                int port);
 
@@ -40,8 +48,8 @@ class Device {
 
   Status ForwardDevtoolsPort(const std::string& package,
                              const std::string& process,
-                             int port,
-                             std::string* device_socket);
+                             const std::string& device_socket,
+                             int port);
 
   const std::string serial_;
   std::string active_package_;

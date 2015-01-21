@@ -5,6 +5,7 @@
 #include "chrome/test/chromedriver/chrome/status.h"
 
 #include "base/strings/stringprintf.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 
 namespace {
 
@@ -52,7 +53,8 @@ const char* DefaultMessageForStatusCode(StatusCode code) {
     case kNoSuchExecutionContext:
       return "no such execution context";
     case kChromeNotReachable:
-      return "chrome not reachable";
+      return base::StringPrintf("%s not reachable", Driver::browser_name).
+                 data();
     case kDisconnected:
       return "disconnected";
     case kForbidden:
@@ -74,6 +76,14 @@ Status::Status(StatusCode code, const std::string& details)
       msg_(DefaultMessageForStatusCode(code) + std::string(": ") + details) {
 }
 
+Status::Status(StatusCode code,
+               const std::string& details,
+               const char* browser_name)
+    : code_(code),
+      msg_(DefaultMessageForStatusCode(code) + std::string(": ") +
+               base::StringPrintf(details.data(), browser_name)) {
+}
+
 Status::Status(StatusCode code, const Status& cause)
     : code_(code),
       msg_(DefaultMessageForStatusCode(code) + std::string("\nfrom ") +
@@ -84,6 +94,16 @@ Status::Status(StatusCode code,
                const Status& cause)
     : code_(code),
       msg_(DefaultMessageForStatusCode(code) + std::string(": ") + details +
+           "\nfrom " + cause.message()) {
+}
+
+Status::Status(StatusCode code,
+               const std::string& details,
+               const char* browser_name,
+               const Status& cause)
+    : code_(code),
+      msg_(DefaultMessageForStatusCode(code) + std::string(": ") +
+           base::StringPrintf(details.data(), browser_name) +
            "\nfrom " + cause.message()) {
 }
 

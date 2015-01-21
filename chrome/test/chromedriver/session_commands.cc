@@ -5,6 +5,7 @@
 #include "chrome/test/chromedriver/session_commands.h"
 
 #include <list>
+#include <vector>
 
 #include "base/bind.h"
 #include "base/callback.h"
@@ -17,6 +18,7 @@
 #include "base/values.h"
 #include "chrome/test/chromedriver/basic_types.h"
 #include "chrome/test/chromedriver/capabilities.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/chrome/automation_extension.h"
 #include "chrome/test/chromedriver/chrome/browser_info.h"
 #include "chrome/test/chromedriver/chrome/chrome.h"
@@ -59,12 +61,14 @@ InitSessionParams::InitSessionParams(
     const SyncWebSocketFactory& socket_factory,
     DeviceManager* device_manager,
     PortServer* port_server,
-    PortManager* port_manager)
+    PortManager* port_manager,
+    Driver* driver)
     : context_getter(context_getter),
       socket_factory(socket_factory),
       device_manager(device_manager),
       port_server(port_server),
-      port_manager(port_manager) {}
+      port_manager(port_manager),
+      driver(driver) {}
 
 InitSessionParams::~InitSessionParams() {}
 
@@ -116,14 +120,15 @@ Status InitSessionHelper(
   if (!params.GetDictionary("desiredCapabilities", &desired_caps))
     return Status(kUnknownError, "cannot find dict 'desiredCapabilities'");
 
-  Capabilities capabilities;
-  Status status = capabilities.Parse(*desired_caps);
+  std::unique_ptr<Capabilities> capabilities =
+      bound_params.driver->CreateCapabilities();
+  Status status = capabilities->Parse(*desired_caps);
   if (status.IsError())
     return status;
 
   Log::Level driver_level = Log::kWarning;
-  if (capabilities.logging_prefs.count(WebDriverLog::kDriverType))
-    driver_level = capabilities.logging_prefs[WebDriverLog::kDriverType];
+  if (capabilities->logging_prefs.count(WebDriverLog::kDriverType))
+    driver_level = capabilities->logging_prefs[WebDriverLog::kDriverType];
   session->driver_log->set_min_level(driver_level);
 
   // Create Log's and DevToolsEventListener's for ones that are DevTools-based.
@@ -131,7 +136,7 @@ Status InitSessionHelper(
   // Also create |CommandListener|s for the appropriate logs.
   ScopedVector<DevToolsEventListener> devtools_event_listeners;
   ScopedVector<CommandListener> command_listeners;
-  status = CreateLogs(capabilities,
+  status = CreateLogs(*capabilities,
                       session,
                       &session->devtools_logs,
                       &devtools_event_listeners,
@@ -147,7 +152,7 @@ Status InitSessionHelper(
                         bound_params.device_manager,
                         bound_params.port_server,
                         bound_params.port_manager,
-                        capabilities,
+                        *capabilities,
                         &devtools_event_listeners,
                         &session->chrome);
   if (status.IsError())
@@ -157,12 +162,13 @@ Status InitSessionHelper(
   status = session->chrome->GetWebViewIds(&web_view_ids);
   if (status.IsError() || web_view_ids.empty()) {
     return status.IsError() ? status :
-        Status(kUnknownError, "unable to discover open window in chrome");
+        Status(kUnknownError, "unable to discover open window in %s",
+               session->chrome->GetBrowserInfo()->browser_name.c_str());
   }
 
   session->window = web_view_ids.front();
-  session->detach = capabilities.detach;
-  session->force_devtools_screenshot = capabilities.force_devtools_screenshot;
+  session->detach = capabilities->detach;
+  session->force_devtools_screenshot = capabilities->force_devtools_screenshot;
   session->capabilities = CreateCapabilities(session->chrome.get());
   value->reset(session->capabilities->DeepCopy());
   return Status(kOk);

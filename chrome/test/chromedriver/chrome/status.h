@@ -41,8 +41,12 @@ class Status {
  public:
   explicit Status(StatusCode code);
   Status(StatusCode code, const std::string& details);
+  Status(StatusCode code, const std::string& details,
+         const char* browser_name);
   Status(StatusCode code, const Status& cause);
   Status(StatusCode code, const std::string& details, const Status& cause);
+  Status(StatusCode code, const std::string& details, const char* browser_name,
+         const Status& cause);
   ~Status();
 
   void AddDetails(const std::string& details);

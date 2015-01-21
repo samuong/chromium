@@ -20,7 +20,7 @@ net::URLRequestContext* URLRequestContextGetter::GetURLRequestContext() {
   if (!url_request_context_) {
     net::URLRequestContextBuilder builder;
     // net::HttpServer fails to parse headers if user-agent header is blank.
-    builder.set_user_agent("chromedriver");
+    builder.set_user_agent("Chromium WebDriver");
     builder.DisableHttpCache();
     builder.set_proxy_config_service(
         new net::ProxyConfigServiceFixed(net::ProxyConfig::CreateDirect()));

@@ -3,10 +3,10 @@
 // found in the LICENSE file.
 
 #include "base/values.h"
-#include "chrome/test/chromedriver/capabilities.h"
 #include "chrome/test/chromedriver/chrome/devtools_event_listener.h"
 #include "chrome/test/chromedriver/chrome/log.h"
 #include "chrome/test/chromedriver/chrome/status.h"
+#include "chrome/test/chromedriver/chrome_capabilities.h"
 #include "chrome/test/chromedriver/command_listener.h"
 #include "chrome/test/chromedriver/logging.h"
 #include "chrome/test/chromedriver/session.h"
@@ -99,7 +99,7 @@ TEST(WebDriverLog, All) {
 }
 
 TEST(Logging, CreatePerformanceLog) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   Session session("test");
   capabilities.logging_prefs["performance"] = Log::kInfo;
   capabilities.logging_prefs["browser"] = Log::kInfo;
@@ -118,7 +118,7 @@ TEST(Logging, CreatePerformanceLog) {
 }
 
 TEST(Logging, IgnoreUnknownLogType) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   Session session("test");
   capabilities.logging_prefs["gaga"] = Log::kInfo;
 
@@ -135,7 +135,7 @@ TEST(Logging, IgnoreUnknownLogType) {
 }
 
 TEST(Logging, DefaultLogs) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   Session session("test");
 
   ScopedVector<DevToolsEventListener> devtools_listeners;

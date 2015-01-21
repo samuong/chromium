@@ -28,6 +28,7 @@
 #include "base/time/time.h"
 #include "base/values.h"
 #include "chrome/common/chrome_constants.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/chrome/chrome_android_impl.h"
 #include "chrome/test/chromedriver/chrome/chrome_desktop_impl.h"
 #include "chrome/test/chromedriver/chrome/chrome_finder.h"
@@ -94,10 +95,12 @@ Status PrepareCommandLine(uint16 port,
   base::FilePath program = capabilities.binary;
   if (program.empty()) {
     if (!FindChrome(&program))
-      return Status(kUnknownError, "cannot find Chrome binary");
+      return Status(kUnknownError, "cannot find %s binary",
+                    Driver::browser_name);
   } else if (!base::PathExists(program)) {
     return Status(kUnknownError,
-                  base::StringPrintf("no chrome binary at %" PRFilePath,
+                  base::StringPrintf("no %s binary at %" PRFilePath,
+                                     Driver::browser_name,
                                      program.value().c_str()));
   }
   base::CommandLine command(program);
@@ -182,8 +185,8 @@ Status WaitForDevToolsAndCheckVersion(
   if (status.IsError())
     return status;
   if (client->browser_info()->build_no < kMinimumSupportedChromeBuildNo) {
-    return Status(kUnknownError, "Chrome version must be >= " +
-        GetMinimumSupportedChromeVersion());
+    return Status(kUnknownError, "%s version must be >= " +
+        GetMinimumSupportedChromeVersion(), Driver::browser_name);
   }
 
   while (base::TimeTicks::Now() < deadline) {
@@ -246,8 +249,9 @@ Status LaunchRemoteChromeSession(
       capabilities.debugger_address, context_getter, socket_factory,
       NULL, &devtools_http_client);
   if (status.IsError()) {
-    return Status(kUnknownError, "cannot connect to chrome at " +
-                      capabilities.debugger_address.ToString(),
+    return Status(kUnknownError, "cannot connect to %s at " +
+                                 capabilities.debugger_address.ToString(),
+                  Driver::browser_name,
                   status);
   }
 
@@ -351,10 +355,10 @@ Status LaunchDesktopChrome(
 #else
   std::string command_string = command.GetCommandLineString();
 #endif
-  VLOG(0) << "Launching chrome: " << command_string;
+  VLOG(0) << "Launching " << Driver::browser_name << ": " << command_string;
   base::Process process = base::LaunchProcess(command, options);
   if (!process.IsValid())
-    return Status(kUnknownError, "chrome failed to start");
+    return Status(kUnknownError, "%s failed to start", Driver::browser_name);
 
   scoped_ptr<DevToolsHttpClient> devtools_http_client;
   status = WaitForDevToolsAndCheckVersion(
@@ -385,13 +389,15 @@ Status LaunchDesktopChrome(
           break;
       }
       return Status(kUnknownError,
-                    "Chrome failed to start: " + termination_reason);
+                    "%s failed to start: " + termination_reason,
+                    Driver::browser_name);
     }
     if (!base::KillProcess(process.Handle(), 0, true)) {
       int exit_code;
       if (base::GetTerminationStatus(process.Handle(), &exit_code) ==
           base::TERMINATION_STATUS_STILL_RUNNING)
-        return Status(kUnknownError, "cannot kill Chrome", status);
+        return Status(kUnknownError, "cannot kill %s", Driver::browser_name,
+                      status);
     }
     return status;
   }
@@ -456,11 +462,15 @@ Status LaunchAndroidChrome(
   switches.SetSwitch("disable-fre");
   switches.SetSwitch("enable-remote-debugging");
   status = device->SetUp(capabilities.android_package,
-                         capabilities.android_activity,
-                         capabilities.android_process,
-                         switches.ToString(),
-                         capabilities.android_use_running_app,
-                         port);
+                        capabilities.android_activity,
+                        capabilities.android_known_activity,
+                        capabilities.android_process,
+                        switches.ToString(),
+                        capabilities.android_command_line_file,
+                        capabilities.android_device_socket,
+                        capabilities.android_exec_name,
+                        capabilities.android_use_running_app,
+                        port);
   if (status.IsError()) {
     device->TearDown();
     return status;
@@ -521,8 +531,8 @@ Status LaunchChrome(
     else
       port_status = port_manager->ReservePortFromPool(&port, &port_reservation);
     if (port_status.IsError())
-      return Status(kUnknownError, "cannot reserve port for Chrome",
-                    port_status);
+      return Status(kUnknownError, "cannot reserve port for %s",
+                    Driver::browser_name, port_status);
     return LaunchAndroidChrome(context_getter,
                                port,
                                port_reservation.Pass(),
@@ -537,8 +547,8 @@ Status LaunchChrome(
     else
       port_status = port_manager->ReservePort(&port, &port_reservation);
     if (port_status.IsError())
-      return Status(kUnknownError, "cannot reserve port for Chrome",
-                    port_status);
+      return Status(kUnknownError, "cannot reserve port for %s",
+                    Driver::browser_name, port_status);
     return LaunchDesktopChrome(context_getter,
                                port,
                                port_reservation.Pass(),

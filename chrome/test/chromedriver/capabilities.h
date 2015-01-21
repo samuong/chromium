@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "base/callback.h"
 #include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/memory/scoped_ptr.h"
@@ -58,7 +59,10 @@ class Switches {
   SwitchMap switch_map_;
 };
 
+struct Capabilities;
 typedef std::map<std::string, Log::Level> LoggingPrefs;
+typedef base::Callback<Status(const base::Value&, Capabilities*)> Parser;
+
 
 struct PerfLoggingPrefs {
   PerfLoggingPrefs();
@@ -84,7 +88,7 @@ struct PerfLoggingPrefs {
 
 struct Capabilities {
   Capabilities();
-  ~Capabilities();
+  virtual ~Capabilities();
 
   // Return true if remote host:port session is to be used.
   bool IsRemoteBrowser() const;
@@ -96,11 +100,19 @@ struct Capabilities {
 
   std::string android_activity;
 
+  std::string android_known_activity;
+
   std::string android_device_serial;
 
   std::string android_package;
 
   std::string android_process;
+
+  std::string android_command_line_file;
+
+  std::string android_device_socket;
+
+  std::string android_exec_name;
 
   bool android_use_running_app;
 
@@ -141,6 +153,80 @@ struct Capabilities {
   scoped_ptr<base::DictionaryValue> prefs;
 
   Switches switches;
+
+  virtual Status DeduceBrowserOptions() = 0;
+  virtual Status ConfigCustomCapabilitiesParsing(
+                   std::map<std::string, Parser>* parser_map,
+                   bool is_android) = 0;
+  virtual const char* const GetBrowserOptionsName() = 0;
+
+
+Status ParseBoolean(
+    bool* to_set,
+    const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseString(std::string* to_set,
+                   const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseInterval(int* to_set,
+                     const base::Value& option,
+                     Capabilities* capabilities);
+
+Status ParseFilePath(base::FilePath* to_set,
+                     const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseDict(scoped_ptr<base::DictionaryValue>* to_set,
+                 const base::Value& option,
+                   Capabilities* capabilities);
+
+Status IgnoreDeprecatedOption(
+    const char* option_name,
+    const base::Value& option,
+                   Capabilities* capabilities);
+
+Status IgnoreCapability(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseLogPath(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseDeviceName(std::string device_name,
+                   Capabilities* capabilities);
+
+Status ParseMobileEmulation(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseSwitches(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseExtensions(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseProxy(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseExcludeSwitches(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseUseRemoteBrowser(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseLoggingPrefs(const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParseInspectorDomainStatus(
+    PerfLoggingPrefs::InspectorDomainStatus* to_set,
+    const base::Value& option,
+                   Capabilities* capabilities);
+
+Status ParsePerfLoggingPrefs(const base::Value& option,
+                   Capabilities* capabilities);
+Status ParseChromeOptions(const base::Value& capability,
+                   Capabilities* capabilities);
 };
+Status CreateCapabilities(Capabilities** capabilities);
 
 #endif  // CHROME_TEST_CHROMEDRIVER_CAPABILITIES_H_

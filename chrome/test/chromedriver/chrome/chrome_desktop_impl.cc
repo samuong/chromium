@@ -86,8 +86,8 @@ ChromeDesktopImpl::~ChromeDesktopImpl() {
   if (!quit_) {
     base::FilePath user_data_dir = user_data_dir_.Take();
     base::FilePath extension_dir = extension_dir_.Take();
-    LOG(WARNING) << "chrome quit unexpectedly, leaving behind temporary "
-        "directories for debugging:";
+    LOG(WARNING) << GetBrowserInfo()->browser_name << " quit unexpectedly, "
+                 << "leaving behind temporary directories for debugging:";
     if (user_data_dir_.IsValid())
       LOG(WARNING) << "chrome user data directory: " << user_data_dir.value();
     if (extension_dir_.IsValid())
@@ -174,7 +174,8 @@ Status ChromeDesktopImpl::QuitImpl() {
   // we're using a temporary user data directory, we're going to delete
   // the temporary directory anyway, so just send SIGKILL immediately.
   if (!KillProcess(process_.Handle(), !user_data_dir_.IsValid()))
-    return Status(kUnknownError, "cannot kill Chrome");
+    return Status(kUnknownError, "cannot kill %s",
+                  GetBrowserInfo()->browser_name.c_str());
   return Status(kOk);
 }
 

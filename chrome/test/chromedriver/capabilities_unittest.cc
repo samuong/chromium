@@ -2,11 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "chrome/test/chromedriver/capabilities.h"
-
 #include "base/values.h"
+
 #include "chrome/test/chromedriver/chrome/log.h"
 #include "chrome/test/chromedriver/chrome/status.h"
+#include "chrome/test/chromedriver/chrome_capabilities.h"
 #include "chrome/test/chromedriver/logging.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -99,7 +99,7 @@ TEST(Switches, Unparsed) {
 }
 
 TEST(ParseCapabilities, WithAndroidPackage) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue caps;
   caps.SetString("chromeOptions.androidPackage", "abc");
   Status status = capabilities.Parse(caps);
@@ -109,7 +109,7 @@ TEST(ParseCapabilities, WithAndroidPackage) {
 }
 
 TEST(ParseCapabilities, EmptyAndroidPackage) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue caps;
   caps.SetString("chromeOptions.androidPackage", std::string());
   Status status = capabilities.Parse(caps);
@@ -117,7 +117,7 @@ TEST(ParseCapabilities, EmptyAndroidPackage) {
 }
 
 TEST(ParseCapabilities, IllegalAndroidPackage) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue caps;
   caps.SetInteger("chromeOptions.androidPackage", 123);
   Status status = capabilities.Parse(caps);
@@ -125,7 +125,7 @@ TEST(ParseCapabilities, IllegalAndroidPackage) {
 }
 
 TEST(ParseCapabilities, LogPath) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue caps;
   caps.SetString("chromeOptions.logPath", "path/to/logfile");
   Status status = capabilities.Parse(caps);
@@ -134,7 +134,7 @@ TEST(ParseCapabilities, LogPath) {
 }
 
 TEST(ParseCapabilities, Args) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::ListValue args;
   args.AppendString("arg1");
   args.AppendString("arg2=val");
@@ -152,7 +152,7 @@ TEST(ParseCapabilities, Args) {
 }
 
 TEST(ParseCapabilities, Prefs) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue prefs;
   prefs.SetString("key1", "value1");
   prefs.SetString("key2.k", "value2");
@@ -164,7 +164,7 @@ TEST(ParseCapabilities, Prefs) {
 }
 
 TEST(ParseCapabilities, LocalState) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue local_state;
   local_state.SetString("s1", "v1");
   local_state.SetString("s2.s", "v2");
@@ -176,7 +176,7 @@ TEST(ParseCapabilities, LocalState) {
 }
 
 TEST(ParseCapabilities, Extensions) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::ListValue extensions;
   extensions.AppendString("ext1");
   extensions.AppendString("ext2");
@@ -190,7 +190,7 @@ TEST(ParseCapabilities, Extensions) {
 }
 
 TEST(ParseCapabilities, UnrecognizedProxyType) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "unknown proxy type");
   base::DictionaryValue caps;
@@ -200,7 +200,7 @@ TEST(ParseCapabilities, UnrecognizedProxyType) {
 }
 
 TEST(ParseCapabilities, IllegalProxyType) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetInteger("proxyType", 123);
   base::DictionaryValue caps;
@@ -210,7 +210,7 @@ TEST(ParseCapabilities, IllegalProxyType) {
 }
 
 TEST(ParseCapabilities, DirectProxy) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "DIRECT");
   base::DictionaryValue caps;
@@ -222,7 +222,7 @@ TEST(ParseCapabilities, DirectProxy) {
 }
 
 TEST(ParseCapabilities, SystemProxy) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "system");
   base::DictionaryValue caps;
@@ -233,7 +233,7 @@ TEST(ParseCapabilities, SystemProxy) {
 }
 
 TEST(ParseCapabilities, PacProxy) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "PAC");
   proxy.SetString("proxyAutoconfigUrl", "test.wpad");
@@ -246,7 +246,7 @@ TEST(ParseCapabilities, PacProxy) {
 }
 
 TEST(ParseCapabilities, MissingProxyAutoconfigUrl) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "PAC");
   proxy.SetString("httpProxy", "http://localhost:8001");
@@ -257,7 +257,7 @@ TEST(ParseCapabilities, MissingProxyAutoconfigUrl) {
 }
 
 TEST(ParseCapabilities, AutodetectProxy) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "autodetect");
   base::DictionaryValue caps;
@@ -269,7 +269,7 @@ TEST(ParseCapabilities, AutodetectProxy) {
 }
 
 TEST(ParseCapabilities, ManualProxy) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "manual");
   proxy.SetString("ftpProxy", "localhost:9001");
@@ -290,7 +290,7 @@ TEST(ParseCapabilities, ManualProxy) {
 }
 
 TEST(ParseCapabilities, MissingSettingForManualProxy) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "manual");
   base::DictionaryValue caps;
@@ -300,7 +300,7 @@ TEST(ParseCapabilities, MissingSettingForManualProxy) {
 }
 
 TEST(ParseCapabilities, IgnoreNullValueForManualProxy) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue proxy;
   proxy.SetString("proxyType", "manual");
   proxy.SetString("ftpProxy", "localhost:9001");
@@ -318,7 +318,7 @@ TEST(ParseCapabilities, IgnoreNullValueForManualProxy) {
 }
 
 TEST(ParseCapabilities, LoggingPrefsOk) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue logging_prefs;
   logging_prefs.SetString("Network", "INFO");
   base::DictionaryValue caps;
@@ -330,7 +330,7 @@ TEST(ParseCapabilities, LoggingPrefsOk) {
 }
 
 TEST(ParseCapabilities, LoggingPrefsNotDict) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue caps;
   caps.SetString("loggingPrefs", "INFO");
   Status status = capabilities.Parse(caps);
@@ -338,7 +338,7 @@ TEST(ParseCapabilities, LoggingPrefsNotDict) {
 }
 
 TEST(ParseCapabilities, PerfLoggingPrefsInspectorDomainStatus) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   // Perf log must be enabled if performance log preferences are specified.
   base::DictionaryValue logging_prefs;
   logging_prefs.SetString(WebDriverLog::kPerformanceType, "INFO");
@@ -366,7 +366,7 @@ TEST(ParseCapabilities, PerfLoggingPrefsInspectorDomainStatus) {
 }
 
 TEST(ParseCapabilities, PerfLoggingPrefsTracing) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   // Perf log must be enabled if performance log preferences are specified.
   base::DictionaryValue logging_prefs;
   logging_prefs.SetString(WebDriverLog::kPerformanceType, "INFO");
@@ -387,7 +387,7 @@ TEST(ParseCapabilities, PerfLoggingPrefsTracing) {
 }
 
 TEST(ParseCapabilities, PerfLoggingPrefsInvalidInterval) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   // Perf log must be enabled if performance log preferences are specified.
   base::DictionaryValue logging_prefs;
   logging_prefs.SetString(WebDriverLog::kPerformanceType, "INFO");
@@ -403,7 +403,7 @@ TEST(ParseCapabilities, PerfLoggingPrefsInvalidInterval) {
 }
 
 TEST(ParseCapabilities, PerfLoggingPrefsNotDict) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   // Perf log must be enabled if performance log preferences are specified.
   base::DictionaryValue logging_prefs;
   logging_prefs.SetString(WebDriverLog::kPerformanceType, "INFO");
@@ -415,7 +415,7 @@ TEST(ParseCapabilities, PerfLoggingPrefsNotDict) {
 }
 
 TEST(ParseCapabilities, PerfLoggingPrefsNoPerfLogLevel) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue desired_caps;
   base::DictionaryValue perf_logging_prefs;
   perf_logging_prefs.SetBoolean("enableNetwork", true);
@@ -427,7 +427,7 @@ TEST(ParseCapabilities, PerfLoggingPrefsNoPerfLogLevel) {
 }
 
 TEST(ParseCapabilities, PerfLoggingPrefsPerfLogOff) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue logging_prefs;
   // Disable performance log by setting logging level to OFF.
   logging_prefs.SetString(WebDriverLog::kPerformanceType, "OFF");
@@ -443,7 +443,7 @@ TEST(ParseCapabilities, PerfLoggingPrefsPerfLogOff) {
 }
 
 TEST(ParseCapabilities, ExcludeSwitches) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::ListValue exclude_switches;
   exclude_switches.AppendString("switch1");
   exclude_switches.AppendString("switch2");
@@ -458,7 +458,7 @@ TEST(ParseCapabilities, ExcludeSwitches) {
 }
 
 TEST(ParseCapabilities, UseRemoteBrowser) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue caps;
   caps.SetString("chromeOptions.debuggerAddress", "abc:123");
   Status status = capabilities.Parse(caps);
@@ -469,7 +469,7 @@ TEST(ParseCapabilities, UseRemoteBrowser) {
 }
 
 TEST(ParseCapabilities, MobileEmulationUserAgent) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue mobile_emulation;
   mobile_emulation.SetString("userAgent", "Agent Smith");
   base::DictionaryValue caps;
@@ -483,7 +483,7 @@ TEST(ParseCapabilities, MobileEmulationUserAgent) {
 }
 
 TEST(ParseCapabilities, MobileEmulationDeviceMetrics) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue mobile_emulation;
   mobile_emulation.SetInteger("deviceMetrics.width", 360);
   mobile_emulation.SetInteger("deviceMetrics.height", 640);
@@ -499,7 +499,7 @@ TEST(ParseCapabilities, MobileEmulationDeviceMetrics) {
 }
 
 TEST(ParseCapabilities, MobileEmulationDeviceName) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue mobile_emulation;
   mobile_emulation.SetString("deviceName", "Google Nexus 5");
   base::DictionaryValue caps;
@@ -521,7 +521,7 @@ TEST(ParseCapabilities, MobileEmulationDeviceName) {
 }
 
 TEST(ParseCapabilities, MobileEmulationNotDict) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue caps;
   caps.SetString("chromeOptions.mobileEmulation", "Google Nexus 5");
   Status status = capabilities.Parse(caps);
@@ -529,7 +529,7 @@ TEST(ParseCapabilities, MobileEmulationNotDict) {
 }
 
 TEST(ParseCapabilities, MobileEmulationDeviceMetricsNotDict) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue mobile_emulation;
   mobile_emulation.SetInteger("deviceMetrics", 360);
   base::DictionaryValue caps;
@@ -539,7 +539,7 @@ TEST(ParseCapabilities, MobileEmulationDeviceMetricsNotDict) {
 }
 
 TEST(ParseCapabilities, MobileEmulationDeviceMetricsNotNumbers) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue mobile_emulation;
   mobile_emulation.SetString("deviceMetrics.width", "360");
   mobile_emulation.SetString("deviceMetrics.height", "640");
@@ -551,7 +551,7 @@ TEST(ParseCapabilities, MobileEmulationDeviceMetricsNotNumbers) {
 }
 
 TEST(ParseCapabilities, MobileEmulationBadDict) {
-  Capabilities capabilities;
+  ChromeCapabilities capabilities;
   base::DictionaryValue mobile_emulation;
   mobile_emulation.SetString("deviceName", "Google Nexus 5");
   mobile_emulation.SetInteger("deviceMetrics.width", 360);
