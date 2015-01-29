@@ -15,20 +15,24 @@ BrowserInfo::BrowserInfo()
     : browser_name(std::string()),
       browser_version(std::string()),
       build_no(kToTBuildNo),
-      blink_revision(kToTBlinkRevision) {
+      blink_revision(kToTBlinkRevision),
+      is_regular_browser(false) {
 }
 
 BrowserInfo::BrowserInfo(std::string browser_name,
                          std::string browser_version,
                          int build_no,
-                         int blink_revision)
+                         int blink_revision,
+                         bool is_regular_browser)
     : browser_name(browser_name),
       browser_version(browser_version),
       build_no(build_no),
-      blink_revision(blink_revision) {
+      blink_revision(blink_revision),
+      is_regular_browser(is_regular_browser) {
 }
 
-Status ParseBrowserInfo(const std::string& data, BrowserInfo* browser_info) {
+Status ParseBrowserInfo(const std::string& data, BrowserInfo* browser_info,
+                        const std::string& browser) {
   scoped_ptr<base::Value> value(base::JSONReader::Read(data));
   if (!value.get())
     return Status(kUnknownError, "version info not in JSON");
@@ -50,7 +54,12 @@ Status ParseBrowserInfo(const std::string& data, BrowserInfo* browser_info) {
   if (!dict->GetString("WebKit-Version", &blink_version))
     return Status(kUnknownError, "version doesn't include 'WebKit-Version'");
 
-  return ParseBlinkVersionString(blink_version, &browser_info->blink_revision);
+  status = ParseBlinkVersionString(blink_version,
+                                   &browser_info->blink_revision);
+
+  browser_info->is_regular_browser = (browser == browser_info->browser_name);
+
+  return status;
 }
 
 Status ParseBrowserString(bool is_android,

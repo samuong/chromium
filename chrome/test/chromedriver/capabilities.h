@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "base/callback.h"
 #include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/memory/scoped_ptr.h"
@@ -58,7 +59,10 @@ class Switches {
   SwitchMap switch_map_;
 };
 
+struct Capabilities;
 typedef std::map<std::string, Log::Level> LoggingPrefs;
+typedef base::Callback<Status(const base::Value&)> Parser;
+
 
 struct PerfLoggingPrefs {
   PerfLoggingPrefs();
@@ -84,7 +88,7 @@ struct PerfLoggingPrefs {
 
 struct Capabilities {
   Capabilities();
-  ~Capabilities();
+  virtual ~Capabilities();
 
   // Return true if remote host:port session is to be used.
   bool IsRemoteBrowser() const;
@@ -96,13 +100,23 @@ struct Capabilities {
 
   std::string android_activity;
 
+  std::string android_known_activity;
+
   std::string android_device_serial;
 
   std::string android_package;
 
   std::string android_process;
 
+  std::string android_command_line_file;
+
+  std::string android_device_socket;
+
+  std::string android_exec_name;
+
   bool android_use_running_app;
+
+  std::string browser;  // "Chrome", "Opera", etc.
 
   base::FilePath binary;
 
@@ -141,6 +155,57 @@ struct Capabilities {
   scoped_ptr<base::DictionaryValue> prefs;
 
   Switches switches;
+
+  virtual Status DeduceBrowserOptions() = 0;
+  virtual Status ConfigCustomCapabilitiesParsing(
+                   std::map<std::string, Parser>* parser_map,
+                   bool is_android) = 0;
+  virtual const char* const GetBrowserOptionsName() = 0;
+
+ protected:
+  Status ParseBoolean(bool* to_set, const base::Value& option);
+
+  Status ParseString(std::string* to_set, const base::Value& option);
+
+  Status ParseInterval(int* to_set, const base::Value& option);
+
+  Status ParseFilePath(base::FilePath* to_set, const base::Value& option);
+
+  Status ParseDict(scoped_ptr<base::DictionaryValue>* to_set,
+                   const base::Value& option);
+
+  Status IgnoreDeprecatedOption(const char* option_name,
+                                const base::Value& option);
+
+  Status IgnoreCapability(const base::Value& option);
+
+  Status ParseLogPath(const base::Value& option);
+
+  Status ParseDeviceName(std::string device_name);
+
+  Status ParseMobileEmulation(const base::Value& option);
+
+  Status ParseSwitches(const base::Value& option);
+
+  Status ParseExtensions(const base::Value& option);
+
+  Status ParseProxy(const base::Value& option);
+
+  Status ParseExcludeSwitches(const base::Value& option);
+
+  Status ParseUseRemoteBrowser(const base::Value& option);
+
+  Status ParseLoggingPrefs(const base::Value& option);
+
+  Status ParseInspectorDomainStatus(
+           PerfLoggingPrefs::InspectorDomainStatus* to_set,
+           const base::Value& option);
+
+  Status ParsePerfLoggingPrefs(const base::Value& option);
+
+  Status ParseChromeOptions(const base::Value& capability);
 };
+
+Status CreateCapabilities(Capabilities** capabilities);
 
 #endif  // CHROME_TEST_CHROMEDRIVER_CAPABILITIES_H_

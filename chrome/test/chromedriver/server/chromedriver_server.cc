@@ -24,6 +24,7 @@
 #include "base/synchronization/waitable_event.h"
 #include "base/threading/thread.h"
 #include "base/threading/thread_local.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/logging.h"
 #include "chrome/test/chromedriver/net/port_server.h"
 #include "chrome/test/chromedriver/server/http_handler.h"
@@ -170,8 +171,9 @@ void RunServer(uint16 port,
                const std::vector<std::string>& whitelisted_ips,
                const std::string& url_base,
                int adb_port,
-               scoped_ptr<PortServer> port_server) {
-  base::Thread io_thread("ChromeDriver IO");
+               scoped_ptr<PortServer> port_server,
+               scoped_ptr<Driver> driver) {
+  base::Thread io_thread(std::string(Driver::name) + " IO");
   CHECK(io_thread.StartWithOptions(
       base::Thread::Options(base::MessageLoop::TYPE_IO, 0)));
 
@@ -181,7 +183,8 @@ void RunServer(uint16 port,
                       io_thread.message_loop_proxy(),
                       url_base,
                       adb_port,
-                      port_server.Pass());
+                      port_server.Pass(),
+                      driver.Pass());
   HttpRequestHandlerFunc handle_request_func =
       base::Bind(&HandleRequestOnCmdThread, &handler, whitelisted_ips);
 
@@ -205,7 +208,8 @@ void RunServer(uint16 port,
 
 }  // namespace
 
-int main(int argc, char *argv[]) {
+int ParseCommandLineAndRunServer(int argc, char *argv[],
+                                 scoped_ptr<Driver> driver) {
   base::CommandLine::Init(argc, argv);
 
   base::AtExitManager at_exit;
@@ -238,8 +242,9 @@ int main(int argc, char *argv[]) {
         "url-base", "base URL path prefix for commands, e.g. wd/url",
         "port-server", "address of server to contact for reserving a port",
         "whitelisted-ips", "comma-separated whitelist of remote IPv4 addresses "
-            "which are allowed to connect to ChromeDriver",
+            "which are allowed to connect to WebDriver",
     };
+
     for (size_t i = 0; i < arraysize(kOptionAndDescriptions) - 1; i += 2) {
       options += base::StringPrintf(
           "  --%-30s%s\n",
@@ -249,7 +254,7 @@ int main(int argc, char *argv[]) {
     return 0;
   }
   if (cmd_line->HasSwitch("v") || cmd_line->HasSwitch("version")) {
-    printf("ChromeDriver %s\n", kChromeDriverVersion);
+    printf("%s %s\n", driver->name, kChromeDriverVersion);
     return 0;
   }
   if (cmd_line->HasSwitch("port")) {
@@ -297,7 +302,8 @@ int main(int argc, char *argv[]) {
     base::SplitString(whitelist, ',', &whitelisted_ips);
   }
   if (!cmd_line->HasSwitch("silent")) {
-    printf("Starting ChromeDriver %s on port %u\n", kChromeDriverVersion, port);
+    printf("Starting %s %s on port %u\n",
+        driver->name, kChromeDriverVersion, port);
     if (!allow_remote) {
       printf("Only local connections are allowed.\n");
     } else if (!whitelisted_ips.empty()) {
@@ -314,6 +320,6 @@ int main(int argc, char *argv[]) {
     return 1;
   }
   RunServer(port, allow_remote, whitelisted_ips,
-            url_base, adb_port, port_server.Pass());
+            url_base, adb_port, port_server.Pass(), driver.Pass());
   return 0;
 }

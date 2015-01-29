@@ -20,16 +20,19 @@ struct BrowserInfo {
   BrowserInfo(std::string browser_name_,
               std::string browser_version_,
               int build_no_,
-              int blink_revision_);
+              int blink_revision_,
+              bool is_regular_browser_);
 
-  std::string browser_name;
+  std::string browser_name;  //  one of: browser, "content shell", "webview"
   std::string browser_version;
   int build_no;
   int blink_revision;
+  bool is_regular_browser;
 };
 
 Status ParseBrowserInfo(const std::string& data,
-                        BrowserInfo* browser_info);
+                        BrowserInfo* browser_info,
+                        const std::string& browser);  // "Chrome" or "Opera"
 
 Status ParseBrowserString(bool is_android,
                           const std::string& browser_string,

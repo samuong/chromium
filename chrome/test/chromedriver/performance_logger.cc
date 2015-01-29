@@ -258,7 +258,7 @@ Status PerformanceLogger::CollectTraceEvents() {
   bool wait_for_response = false;
   if (session_->chrome) {
     const BrowserInfo* browser_info = session_->chrome->GetBrowserInfo();
-    if (browser_info->browser_name == "chrome" && browser_info->build_no < 2245)
+    if (browser_info->is_regular_browser && browser_info->build_no < 2245)
       wait_for_response = true;
   }
   base::DictionaryValue params;

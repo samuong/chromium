@@ -22,22 +22,16 @@
 #include "chrome/test/chromedriver/logging.h"
 #include "net/base/net_util.h"
 
-namespace {
-
-typedef base::Callback<Status(const base::Value&, Capabilities*)> Parser;
-
-Status ParseBoolean(
+Status Capabilities::ParseBoolean(
     bool* to_set,
-    const base::Value& option,
-    Capabilities* capabilities) {
+    const base::Value& option) {
   if (!option.GetAsBoolean(to_set))
     return Status(kUnknownError, "must be a boolean");
   return Status(kOk);
 }
 
-Status ParseString(std::string* to_set,
-                   const base::Value& option,
-                   Capabilities* capabilities) {
+Status Capabilities::ParseString(std::string* to_set,
+                   const base::Value& option) {
   std::string str;
   if (!option.GetAsString(&str))
     return Status(kUnknownError, "must be a string");
@@ -47,9 +41,8 @@ Status ParseString(std::string* to_set,
   return Status(kOk);
 }
 
-Status ParseInterval(int* to_set,
-                     const base::Value& option,
-                     Capabilities* capabilities) {
+Status Capabilities::ParseInterval(int* to_set,
+                     const base::Value& option) {
   int parsed_int = 0;
   if (!option.GetAsInteger(&parsed_int))
     return Status(kUnknownError, "must be an integer");
@@ -59,9 +52,8 @@ Status ParseInterval(int* to_set,
   return Status(kOk);
 }
 
-Status ParseFilePath(base::FilePath* to_set,
-                     const base::Value& option,
-                     Capabilities* capabilities) {
+Status Capabilities::ParseFilePath(base::FilePath* to_set,
+                     const base::Value& option) {
   base::FilePath::StringType str;
   if (!option.GetAsString(&str))
     return Status(kUnknownError, "must be a string");
@@ -69,9 +61,8 @@ Status ParseFilePath(base::FilePath* to_set,
   return Status(kOk);
 }
 
-Status ParseDict(scoped_ptr<base::DictionaryValue>* to_set,
-                 const base::Value& option,
-                 Capabilities* capabilities) {
+Status Capabilities::ParseDict(scoped_ptr<base::DictionaryValue>* to_set,
+                 const base::Value& option) {
   const base::DictionaryValue* dict = NULL;
   if (!option.GetAsDictionary(&dict))
     return Status(kUnknownError, "must be a dictionary");
@@ -79,25 +70,24 @@ Status ParseDict(scoped_ptr<base::DictionaryValue>* to_set,
   return Status(kOk);
 }
 
-Status IgnoreDeprecatedOption(
+Status Capabilities::IgnoreDeprecatedOption(
     const char* option_name,
-    const base::Value& option,
-    Capabilities* capabilities) {
+    const base::Value& option) {
   LOG(WARNING) << "Deprecated chrome option is ignored: " << option_name;
   return Status(kOk);
 }
 
-Status IgnoreCapability(const base::Value& option, Capabilities* capabilities) {
+Status Capabilities::IgnoreCapability(const base::Value& option) {
   return Status(kOk);
 }
 
-Status ParseLogPath(const base::Value& option, Capabilities* capabilities) {
-  if (!option.GetAsString(&capabilities->log_path))
+Status Capabilities::ParseLogPath(const base::Value& option) {
+  if (!option.GetAsString(&log_path))
     return Status(kUnknownError, "must be a string");
   return Status(kOk);
 }
 
-Status ParseDeviceName(std::string device_name, Capabilities* capabilities) {
+Status Capabilities::ParseDeviceName(std::string device_name) {
   scoped_ptr<MobileDevice> device;
   Status status = FindMobileDevice(device_name, &device);
 
@@ -107,14 +97,13 @@ Status ParseDeviceName(std::string device_name, Capabilities* capabilities) {
                   status);
   }
 
-  capabilities->device_metrics.reset(device->device_metrics.release());
-  capabilities->switches.SetSwitch("user-agent", device->user_agent);
+  device_metrics.reset(device->device_metrics.release());
+  switches.SetSwitch("user-agent", device->user_agent);
 
   return Status(kOk);
 }
 
-Status ParseMobileEmulation(const base::Value& option,
-                            Capabilities* capabilities) {
+Status Capabilities::ParseMobileEmulation(const base::Value& option) {
   const base::DictionaryValue* mobile_emulation;
   if (!option.GetAsDictionary(&mobile_emulation))
     return Status(kUnknownError, "'mobileEmulation' must be a dictionary");
@@ -128,7 +117,7 @@ Status ParseMobileEmulation(const base::Value& option,
     if (!mobile_emulation->GetString("deviceName", &device_name))
       return Status(kUnknownError, "'deviceName' must be a string");
 
-    return ParseDeviceName(device_name, capabilities);
+    return ParseDeviceName(device_name);
   }
 
   if (mobile_emulation->HasKey("deviceMetrics")) {
@@ -146,8 +135,7 @@ Status ParseMobileEmulation(const base::Value& option,
 
     DeviceMetrics* device_metrics =
         new DeviceMetrics(width, height, device_scale_factor);
-    capabilities->device_metrics =
-        scoped_ptr<DeviceMetrics>(device_metrics);
+    this->device_metrics = scoped_ptr<DeviceMetrics>(device_metrics);
   }
 
   if (mobile_emulation->HasKey("userAgent")) {
@@ -155,14 +143,13 @@ Status ParseMobileEmulation(const base::Value& option,
     if (!mobile_emulation->GetString("userAgent", &user_agent))
       return Status(kUnknownError, "'userAgent' must be a string");
 
-    capabilities->switches.SetSwitch("user-agent", user_agent);
+    switches.SetSwitch("user-agent", user_agent);
   }
 
   return Status(kOk);
 }
 
-Status ParseSwitches(const base::Value& option,
-                     Capabilities* capabilities) {
+Status Capabilities::ParseSwitches(const base::Value& option) {
   const base::ListValue* switches_list = NULL;
   if (!option.GetAsList(&switches_list))
     return Status(kUnknownError, "must be a list");
@@ -170,12 +157,12 @@ Status ParseSwitches(const base::Value& option,
     std::string arg_string;
     if (!switches_list->GetString(i, &arg_string))
       return Status(kUnknownError, "each argument must be a string");
-    capabilities->switches.SetUnparsedSwitch(arg_string);
+    switches.SetUnparsedSwitch(arg_string);
   }
   return Status(kOk);
 }
 
-Status ParseExtensions(const base::Value& option, Capabilities* capabilities) {
+Status Capabilities::ParseExtensions(const base::Value& option) {
   const base::ListValue* extensions = NULL;
   if (!option.GetAsList(&extensions))
     return Status(kUnknownError, "must be a list");
@@ -185,12 +172,12 @@ Status ParseExtensions(const base::Value& option, Capabilities* capabilities) {
       return Status(kUnknownError,
                     "each extension must be a base64 encoded string");
     }
-    capabilities->extensions.push_back(extension);
+    this->extensions.push_back(extension);
   }
   return Status(kOk);
 }
 
-Status ParseProxy(const base::Value& option, Capabilities* capabilities) {
+Status Capabilities::ParseProxy(const base::Value& option) {
   const base::DictionaryValue* proxy_dict;
   if (!option.GetAsDictionary(&proxy_dict))
     return Status(kUnknownError, "must be a dictionary");
@@ -199,16 +186,16 @@ Status ParseProxy(const base::Value& option, Capabilities* capabilities) {
     return Status(kUnknownError, "'proxyType' must be a string");
   proxy_type = base::StringToLowerASCII(proxy_type);
   if (proxy_type == "direct") {
-    capabilities->switches.SetSwitch("no-proxy-server");
+    switches.SetSwitch("no-proxy-server");
   } else if (proxy_type == "system") {
     // Chrome default.
   } else if (proxy_type == "pac") {
     base::CommandLine::StringType proxy_pac_url;
     if (!proxy_dict->GetString("proxyAutoconfigUrl", &proxy_pac_url))
       return Status(kUnknownError, "'proxyAutoconfigUrl' must be a string");
-    capabilities->switches.SetSwitch("proxy-pac-url", proxy_pac_url);
+    switches.SetSwitch("proxy-pac-url", proxy_pac_url);
   } else if (proxy_type == "autodetect") {
-    capabilities->switches.SetSwitch("proxy-auto-detect");
+    switches.SetSwitch("proxy-auto-detect");
   } else if (proxy_type == "manual") {
     const char* const proxy_servers_options[][2] = {
         {"ftpProxy", "ftp"}, {"httpProxy", "http"}, {"sslProxy", "https"}};
@@ -247,9 +234,9 @@ Status ParseProxy(const base::Value& option, Capabilities* capabilities) {
                     "proxy capabilities were found");
     }
     if (!proxy_servers.empty())
-      capabilities->switches.SetSwitch("proxy-server", proxy_servers);
+      switches.SetSwitch("proxy-server", proxy_servers);
     if (!proxy_bypass_list.empty()) {
-      capabilities->switches.SetSwitch("proxy-bypass-list",
+      switches.SetSwitch("proxy-bypass-list",
                                        proxy_bypass_list);
     }
   } else {
@@ -258,8 +245,7 @@ Status ParseProxy(const base::Value& option, Capabilities* capabilities) {
   return Status(kOk);
 }
 
-Status ParseExcludeSwitches(const base::Value& option,
-                            Capabilities* capabilities) {
+Status Capabilities::ParseExcludeSwitches(const base::Value& option) {
   const base::ListValue* switches = NULL;
   if (!option.GetAsList(&switches))
     return Status(kUnknownError, "must be a list");
@@ -269,13 +255,12 @@ Status ParseExcludeSwitches(const base::Value& option,
       return Status(kUnknownError,
                     "each switch to be removed must be a string");
     }
-    capabilities->exclude_switches.insert(switch_name);
+    exclude_switches.insert(switch_name);
   }
   return Status(kOk);
 }
 
-Status ParseUseRemoteBrowser(const base::Value& option,
-                               Capabilities* capabilities) {
+Status Capabilities::ParseUseRemoteBrowser(const base::Value& option) {
   std::string server_addr;
   if (!option.GetAsString(&server_addr))
     return Status(kUnknownError, "must be 'host:port'");
@@ -290,12 +275,11 @@ Status ParseUseRemoteBrowser(const base::Value& option,
   if (port <= 0)
     return Status(kUnknownError, "port must be > 0");
 
-  capabilities->debugger_address = NetAddress(values[0], port);
+  debugger_address = NetAddress(values[0], port);
   return Status(kOk);
 }
 
-Status ParseLoggingPrefs(const base::Value& option,
-                         Capabilities* capabilities) {
+Status Capabilities::ParseLoggingPrefs(const base::Value& option) {
   const base::DictionaryValue* logging_prefs = NULL;
   if (!option.GetAsDictionary(&logging_prefs))
     return Status(kUnknownError, "must be a dictionary");
@@ -309,15 +293,14 @@ Status ParseLoggingPrefs(const base::Value& option,
         !WebDriverLog::NameToLevel(level_name, &level)) {
       return Status(kUnknownError, "invalid log level for '" + type + "' log");
     }
-    capabilities->logging_prefs.insert(std::make_pair(type, level));
+    this->logging_prefs.insert(std::make_pair(type, level));
   }
   return Status(kOk);
 }
 
-Status ParseInspectorDomainStatus(
+Status Capabilities::ParseInspectorDomainStatus(
     PerfLoggingPrefs::InspectorDomainStatus* to_set,
-    const base::Value& option,
-    Capabilities* capabilities) {
+    const base::Value& option) {
   bool desired_value;
   if (!option.GetAsBoolean(&desired_value))
     return Status(kUnknownError, "must be a boolean");
@@ -328,39 +311,42 @@ Status ParseInspectorDomainStatus(
   return Status(kOk);
 }
 
-Status ParsePerfLoggingPrefs(const base::Value& option,
-                             Capabilities* capabilities) {
+Status Capabilities::ParsePerfLoggingPrefs(const base::Value& option) {
   const base::DictionaryValue* perf_logging_prefs = NULL;
   if (!option.GetAsDictionary(&perf_logging_prefs))
     return Status(kUnknownError, "must be a dictionary");
 
   std::map<std::string, Parser> parser_map;
-  parser_map["bufferUsageReportingInterval"] = base::Bind(&ParseInterval,
-      &capabilities->perf_logging_prefs.buffer_usage_reporting_interval);
+  parser_map["bufferUsageReportingInterval"] = base::Bind(
+      &Capabilities::ParseInterval, base::Unretained(this),
+      &this->perf_logging_prefs.buffer_usage_reporting_interval);
   parser_map["enableNetwork"] = base::Bind(
-      &ParseInspectorDomainStatus, &capabilities->perf_logging_prefs.network);
+      &Capabilities::ParseInspectorDomainStatus, base::Unretained(this),
+      &this->perf_logging_prefs.network);
   parser_map["enablePage"] = base::Bind(
-      &ParseInspectorDomainStatus, &capabilities->perf_logging_prefs.page);
+      &Capabilities::ParseInspectorDomainStatus, base::Unretained(this),
+      &this->perf_logging_prefs.page);
   parser_map["enableTimeline"] = base::Bind(
-      &ParseInspectorDomainStatus, &capabilities->perf_logging_prefs.timeline);
+      &Capabilities::ParseInspectorDomainStatus, base::Unretained(this),
+      &this->perf_logging_prefs.timeline);
   parser_map["traceCategories"] = base::Bind(
-      &ParseString, &capabilities->perf_logging_prefs.trace_categories);
+      &Capabilities::ParseString, base::Unretained(this),
+      &this->perf_logging_prefs.trace_categories);
 
   for (base::DictionaryValue::Iterator it(*perf_logging_prefs); !it.IsAtEnd();
        it.Advance()) {
      if (parser_map.find(it.key()) == parser_map.end())
        return Status(kUnknownError, "unrecognized performance logging "
                      "option: " + it.key());
-     Status status = parser_map[it.key()].Run(it.value(), capabilities);
+     Status status = parser_map[it.key()].Run(it.value());
      if (status.IsError())
        return Status(kUnknownError, "cannot parse " + it.key(), status);
   }
   return Status(kOk);
 }
 
-Status ParseChromeOptions(
-    const base::Value& capability,
-    Capabilities* capabilities) {
+Status Capabilities::ParseChromeOptions(
+    const base::Value& capability) {
   const base::DictionaryValue* chrome_options = NULL;
   if (!capability.GetAsDictionary(&chrome_options))
     return Status(kUnknownError, "must be a dictionary");
@@ -371,45 +357,76 @@ Status ParseChromeOptions(
   std::map<std::string, Parser> parser_map;
   // Ignore 'args', 'binary' and 'extensions' capabilities by default, since the
   // Java client always passes them.
-  parser_map["args"] = base::Bind(&IgnoreCapability);
-  parser_map["binary"] = base::Bind(&IgnoreCapability);
-  parser_map["extensions"] = base::Bind(&IgnoreCapability);
+  parser_map["args"] = base::Bind(&Capabilities::IgnoreCapability,
+                                  base::Unretained(this));
+  parser_map["binary"] = base::Bind(&Capabilities::IgnoreCapability,
+                                    base::Unretained(this));
+  parser_map["extensions"] = base::Bind(&Capabilities::IgnoreCapability,
+                                        base::Unretained(this));
 
-  parser_map["perfLoggingPrefs"] = base::Bind(&ParsePerfLoggingPrefs);
+  parser_map["perfLoggingPrefs"] = base::Bind(
+      &Capabilities::ParsePerfLoggingPrefs, base::Unretained(this));
 
   if (is_android) {
     parser_map["androidActivity"] =
-        base::Bind(&ParseString, &capabilities->android_activity);
+        base::Bind(&Capabilities::ParseString, base::Unretained(this),
+        &android_activity);
     parser_map["androidDeviceSerial"] =
-        base::Bind(&ParseString, &capabilities->android_device_serial);
+        base::Bind(&Capabilities::ParseString, base::Unretained(this),
+        &android_device_serial);
     parser_map["androidPackage"] =
-        base::Bind(&ParseString, &capabilities->android_package);
+        base::Bind(&Capabilities::ParseString, base::Unretained(this),
+        &android_package);
     parser_map["androidProcess"] =
-        base::Bind(&ParseString, &capabilities->android_process);
+        base::Bind(&Capabilities::ParseString, base::Unretained(this),
+        &android_process);
     parser_map["androidUseRunningApp"] =
-        base::Bind(&ParseBoolean, &capabilities->android_use_running_app);
-    parser_map["args"] = base::Bind(&ParseSwitches);
-    parser_map["excludeSwitches"] = base::Bind(&ParseExcludeSwitches);
-    parser_map["loadAsync"] = base::Bind(&IgnoreDeprecatedOption, "loadAsync");
+        base::Bind(&Capabilities::ParseBoolean, base::Unretained(this),
+        &android_use_running_app);
+    parser_map["args"] = base::Bind(&Capabilities::ParseSwitches,
+                                    base::Unretained(this));
+    parser_map["excludeSwitches"] = base::Bind(
+        &Capabilities::ParseExcludeSwitches, base::Unretained(this));
+    parser_map["loadAsync"] = base::Bind(&Capabilities::IgnoreDeprecatedOption,
+                                         base::Unretained(this), "loadAsync");
   } else if (is_remote) {
-    parser_map["debuggerAddress"] = base::Bind(&ParseUseRemoteBrowser);
+    parser_map["debuggerAddress"] = base::Bind(
+        &Capabilities::ParseUseRemoteBrowser,
+        base::Unretained(this));
   } else {
-    parser_map["args"] = base::Bind(&ParseSwitches);
-    parser_map["binary"] = base::Bind(&ParseFilePath, &capabilities->binary);
-    parser_map["detach"] = base::Bind(&ParseBoolean, &capabilities->detach);
-    parser_map["excludeSwitches"] = base::Bind(&ParseExcludeSwitches);
-    parser_map["extensions"] = base::Bind(&ParseExtensions);
+    parser_map["args"] = base::Bind(&Capabilities::ParseSwitches,
+                                    base::Unretained(this));
+    parser_map["binary"] = base::Bind(&Capabilities::ParseFilePath,
+                                      base::Unretained(this),
+                                      &binary);
+    parser_map["detach"] = base::Bind(&Capabilities::ParseBoolean,
+                                      base::Unretained(this),
+                                      &detach);
+    parser_map["excludeSwitches"] = base::Bind(
+        &Capabilities::ParseExcludeSwitches, base::Unretained(this));
+    parser_map["extensions"] = base::Bind(&Capabilities::ParseExtensions,
+                                          base::Unretained(this));
     parser_map["forceDevToolsScreenshot"] = base::Bind(
-        &ParseBoolean, &capabilities->force_devtools_screenshot);
-    parser_map["loadAsync"] = base::Bind(&IgnoreDeprecatedOption, "loadAsync");
+        &Capabilities::ParseBoolean, base::Unretained(this),
+        &force_devtools_screenshot);
+    parser_map["loadAsync"] = base::Bind(&Capabilities::IgnoreDeprecatedOption,
+                                         base::Unretained(this), "loadAsync");
     parser_map["localState"] =
-        base::Bind(&ParseDict, &capabilities->local_state);
-    parser_map["logPath"] = base::Bind(&ParseLogPath);
+        base::Bind(&Capabilities::ParseDict, base::Unretained(this),
+                   &local_state);
+    parser_map["logPath"] = base::Bind(&Capabilities::ParseLogPath,
+                                       base::Unretained(this));
     parser_map["minidumpPath"] =
-        base::Bind(&ParseString, &capabilities->minidump_path);
-    parser_map["mobileEmulation"] = base::Bind(&ParseMobileEmulation);
-    parser_map["prefs"] = base::Bind(&ParseDict, &capabilities->prefs);
+        base::Bind(&Capabilities::ParseString, base::Unretained(this),
+                   &minidump_path);
+    parser_map["mobileEmulation"] = base::Bind(
+        &Capabilities::ParseMobileEmulation, base::Unretained(this));
+    parser_map["prefs"] = base::Bind(&Capabilities::ParseDict,
+                                     base::Unretained(this),
+                                     &prefs);
   }
+
+  ConfigCustomCapabilitiesParsing(&parser_map, is_android);
 
   for (base::DictionaryValue::Iterator it(*chrome_options); !it.IsAtEnd();
        it.Advance()) {
@@ -417,14 +434,15 @@ Status ParseChromeOptions(
       return Status(kUnknownError,
                     "unrecognized chrome option: " + it.key());
     }
-    Status status = parser_map[it.key()].Run(it.value(), capabilities);
+    Status status = parser_map[it.key()].Run(it.value());
     if (status.IsError())
       return Status(kUnknownError, "cannot parse " + it.key(), status);
   }
+
+  DeduceBrowserOptions();
+
   return Status(kOk);
 }
-
-}  // namespace
 
 Switches::Switches() {}
 
@@ -559,14 +577,18 @@ bool Capabilities::IsRemoteBrowser() const {
 
 Status Capabilities::Parse(const base::DictionaryValue& desired_caps) {
   std::map<std::string, Parser> parser_map;
-  parser_map["chromeOptions"] = base::Bind(&ParseChromeOptions);
-  parser_map["loggingPrefs"] = base::Bind(&ParseLoggingPrefs);
-  parser_map["proxy"] = base::Bind(&ParseProxy);
+  parser_map[GetBrowserOptionsName()] = base::Bind(
+      &Capabilities::ParseChromeOptions,
+      base::Unretained(this));
+  parser_map["loggingPrefs"] = base::Bind(&Capabilities::ParseLoggingPrefs,
+                                          base::Unretained(this));
+  parser_map["proxy"] = base::Bind(&Capabilities::ParseProxy,
+                                   base::Unretained(this));
   for (std::map<std::string, Parser>::iterator it = parser_map.begin();
        it != parser_map.end(); ++it) {
     const base::Value* capability = NULL;
     if (desired_caps.Get(it->first, &capability)) {
-      Status status = it->second.Run(*capability, this);
+      Status status = it->second.Run(*capability);
       if (status.IsError()) {
         return Status(
             kUnknownError, "cannot parse capability: " + it->first, status);
@@ -578,7 +600,7 @@ Status Capabilities::Parse(const base::DictionaryValue& desired_caps) {
       WebDriverLog::kPerformanceType);
   if (iter == logging_prefs.end() || iter->second == Log::kOff) {
     const base::DictionaryValue* chrome_options = NULL;
-    if (desired_caps.GetDictionary("chromeOptions", &chrome_options) &&
+    if (desired_caps.GetDictionary(GetBrowserOptionsName(), &chrome_options) &&
         chrome_options->HasKey("perfLoggingPrefs")) {
       return Status(kUnknownError, "perfLoggingPrefs specified, "
                     "but performance logging was not enabled");

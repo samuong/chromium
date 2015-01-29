@@ -72,7 +72,7 @@ class DevToolsHttpClient {
       scoped_ptr<DeviceMetrics> device_metrics);
   ~DevToolsHttpClient();
 
-  Status Init(const base::TimeDelta& timeout);
+  Status Init(const base::TimeDelta& timeout, const std::string& browser);
 
   Status GetWebViewsInfo(WebViewsInfo* views_info);
 

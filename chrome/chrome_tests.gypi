@@ -1204,6 +1204,8 @@
       'test/chromedriver/chrome/browser_info.h',
       'test/chromedriver/chrome_launcher.cc',
       'test/chromedriver/chrome_launcher.h',
+      'test/chromedriver/server/chromedriver_server.cc',
+      'test/chromedriver/server/chromedriver_server.h',
       'test/chromedriver/command_listener.h',
       'test/chromedriver/command_listener_proxy.cc',
       'test/chromedriver/command_listener_proxy.h',
@@ -1238,6 +1240,13 @@
       'test/chromedriver/window_commands.h',
     ],
     'chrome_driver_unittests_sources': [
+        '<@(webdriver_unittests_common_sources)',
+        'test/chromedriver/chrome_capabilities.cc',
+        'test/chromedriver/chrome_capabilities.h',
+        'test/chromedriver/chrome_driver.cc',
+    ],
+    'webdriver_unittests_common_sources': [
+      # The list of common unittests sources - only used by webdriver unittests
       'test/chromedriver/capabilities_unittest.cc',
       'test/chromedriver/chrome/browser_info_unittest.cc',
       'test/chromedriver/chrome/chrome_finder_unittest.cc',
@@ -1834,7 +1843,10 @@
         '..',
       ],
       'sources': [
-        'test/chromedriver/server/chromedriver_server.cc',
+        'test/chromedriver/chrome_driver.cc',
+        'test/chromedriver/chrome_capabilities.cc',
+        'test/chromedriver/chrome_capabilities.h',
+        'test/chromedriver/main.cc',
       ],
       # TODO(jschuh): crbug.com/167187 fix size_t to int truncations.
       'msvs_disabled_warnings': [ 4267, ],

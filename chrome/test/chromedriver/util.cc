@@ -16,6 +16,7 @@
 #include "base/strings/stringprintf.h"
 #include "base/third_party/icu/icu_utf.h"
 #include "base/values.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/chrome/browser_info.h"
 #include "chrome/test/chromedriver/chrome/chrome.h"
 #include "chrome/test/chromedriver/chrome/status.h"
@@ -43,7 +44,8 @@ Status FlattenStringArray(const base::ListValue* src, base::string16* dest) {
     for (size_t j = 0; j < keys_list_part.size(); ++j) {
       if (CBU16_IS_SURROGATE(keys_list_part[j])) {
         return Status(kUnknownError,
-                      "ChromeDriver only supports characters in the BMP");
+                  base::StringPrintf("%s only supports characters in the BMP",
+                                     Driver::name));
       }
     }
     keys.append(keys_list_part);

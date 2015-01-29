@@ -10,7 +10,7 @@ namespace {
 
 void AssertParseBrowserInfoFails(const std::string& data) {
   BrowserInfo browser_info;
-  Status status = ParseBrowserInfo(data, &browser_info);
+  Status status = ParseBrowserInfo(data, &browser_info, "Chrome");
   ASSERT_TRUE(status.IsError());
 }
 
@@ -32,7 +32,7 @@ TEST(ParseBrowserInfo, BlinkVersionContainsSvnRevision) {
   std::string data("{\"Browser\": \"Chrome/37.0.2062.124\","
                    " \"WebKit-Version\": \"537.36 (@181352)\"}");
   BrowserInfo browser_info;
-  Status status = ParseBrowserInfo(data, &browser_info);
+  Status status = ParseBrowserInfo(data, &browser_info, "Chrome");
   ASSERT_TRUE(status.IsOk());
   ASSERT_EQ("chrome", browser_info.browser_name);
   ASSERT_EQ("37.0.2062.124", browser_info.browser_version);
@@ -46,7 +46,7 @@ TEST(ParseBrowserInfo, BlinkVersionContainsGitHash) {
                    " \"537.36 (@28f741cfcabffe68a9c12c4e7152569c906bd88f)\"}");
   BrowserInfo browser_info;
   const int default_blink_revision = browser_info.blink_revision;
-  Status status = ParseBrowserInfo(data, &browser_info);
+  Status status = ParseBrowserInfo(data, &browser_info, "Chrome");
   ASSERT_TRUE(status.IsOk());
   ASSERT_EQ("chrome", browser_info.browser_name);
   ASSERT_EQ("37.0.2062.124", browser_info.browser_version);

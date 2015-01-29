@@ -13,11 +13,11 @@
 #include "base/logging.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/stringprintf.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/chrome/adb.h"
 #include "chrome/test/chromedriver/chrome/status.h"
 
-// TODO(craigdh): Remove once Chromedriver no longer supports pre-m33 Chrome.
-const char kChromeCmdLineFileBeforeM33[] = "/data/local/chrome-command-line";
+
 const char kChromeCmdLineFile[] = "/data/local/tmp/chrome-command-line";
 
 Device::Device(
@@ -33,8 +33,12 @@ Device::~Device() {
 
 Status Device::SetUp(const std::string& package,
                      const std::string& activity,
+                     const std::string& known_activity,
                      const std::string& process,
                      const std::string& args,
+                     const std::string& command_line_file,
+                     const std::string& device_socket,
+                     const std::string& exec_name,
                      bool use_running_app,
                      int port) {
   if (!active_package_.empty())
@@ -45,29 +49,8 @@ Status Device::SetUp(const std::string& package,
   if (status.IsError())
     return status;
 
-  std::string known_activity;
-  std::string command_line_file;
-  std::string device_socket;
-  std::string exec_name;
-  if (package.compare("org.chromium.content_shell_apk") == 0) {
-    // Chromium content shell.
-    known_activity = ".ContentShellActivity";
-    device_socket = "content_shell_devtools_remote";
-    command_line_file = "/data/local/tmp/content-shell-command-line";
-    exec_name = "content_shell";
-  } else if (package.compare("org.chromium.chrome.shell") == 0) {
-    // ChromeShell
-    known_activity = ".ChromeShellActivity";
-    device_socket = "chrome_shell_devtools_remote";
-    command_line_file = "/data/local/tmp/chrome-shell-command-line";
-    exec_name = "chrome_shell";
-  } else if (package.find("chrome") != std::string::npos &&
-             package.find("webview") == std::string::npos) {
-    // Chrome.
-    known_activity = "com.google.android.apps.chrome.Main";
-    device_socket = "chrome_devtools_remote";
-    command_line_file = kChromeCmdLineFileBeforeM33;
-    exec_name = "chrome";
+  if (package.find("chrome") != std::string::npos &&
+          package.find("webview") == std::string::npos) {  // Chrome
     status = adb_->SetDebugApp(serial_, package);
     if (status.IsError())
       return status;
@@ -98,7 +81,9 @@ Status Device::SetUp(const std::string& package,
             serial_, kChromeCmdLineFile, exec_name, args);
         if (status.IsError() && status2.IsError())
           return Status(kUnknownError,
-              "Failed to set Chrome's command line file on device " + serial_);
+              base::StringPrintf(
+                  "Failed to set %s's command line file on device %s",
+                  serial_.c_str(), exec_name.c_str()));
       } else {
         status = adb_->SetCommandLineFile(
             serial_, command_line_file, exec_name, args);
@@ -114,7 +99,7 @@ Status Device::SetUp(const std::string& package,
 
     active_package_ = package;
   }
-  this->ForwardDevtoolsPort(package, process, port, &device_socket);
+  this->ForwardDevtoolsPort(package, process, port, device_socket);
 
   return status;
 }
@@ -122,8 +107,9 @@ Status Device::SetUp(const std::string& package,
 Status Device::ForwardDevtoolsPort(const std::string& package,
                                    const std::string& process,
                                    int port,
-                                   std::string* device_socket) {
-  if (device_socket->empty()) {
+                                   const std::string& deduced_socket) {
+  std::string device_socket = deduced_socket;
+  if (device_socket.empty()) {
     // Assume this is a WebView app.
     int pid;
     Status status = adb_->GetPidByName(serial_,
@@ -135,10 +121,10 @@ Status Device::ForwardDevtoolsPort(const std::string& package,
             "process name must be specified if not equal to package name");
       return status;
     }
-    *device_socket = base::StringPrintf("webview_devtools_remote_%d", pid);
+    device_socket = base::StringPrintf("webview_devtools_remote_%d", pid);
   }
 
-  return adb_->ForwardPort(serial_, port, *device_socket);
+  return adb_->ForwardPort(serial_, port, device_socket);
 }
 
 Status Device::TearDown() {

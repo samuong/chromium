@@ -9,6 +9,7 @@
 #include "base/lazy_instance.h"
 #include "base/threading/thread_local.h"
 #include "base/values.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/chrome/chrome.h"
 #include "chrome/test/chromedriver/chrome/status.h"
 #include "chrome/test/chromedriver/chrome/web_view.h"
@@ -56,7 +57,7 @@ Session::~Session() {}
 
 Status Session::GetTargetWindow(WebView** web_view) {
   if (!chrome)
-    return Status(kNoSuchWindow, "no chrome started in this session");
+    return Status(kNoSuchWindow, "no browser started in this session");
 
   Status status = chrome->GetWebViewById(window, web_view);
   if (status.IsError())

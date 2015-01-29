@@ -11,6 +11,7 @@
 #include "base/sys_info.h"
 #include "base/threading/platform_thread.h"
 #include "base/time/time.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/chrome/automation_extension.h"
 #include "chrome/test/chromedriver/chrome/devtools_client.h"
 #include "chrome/test/chromedriver/chrome/devtools_http_client.h"
@@ -86,13 +87,15 @@ ChromeDesktopImpl::~ChromeDesktopImpl() {
   if (!quit_) {
     base::FilePath user_data_dir = user_data_dir_.Take();
     base::FilePath extension_dir = extension_dir_.Take();
-    LOG(WARNING) << "chrome quit unexpectedly, leaving behind temporary "
-        "directories for debugging:";
+
+    LOG(WARNING) << GetBrowserInfo()->browser_name << " quit unexpectedly, "
+                    "leaving behind temporary directories for debugging:";
     if (user_data_dir_.IsValid())
-      LOG(WARNING) << "chrome user data directory: " << user_data_dir.value();
+      LOG(WARNING) << GetBrowserInfo()->browser_name <<
+                     " user data directory: " << user_data_dir.value();
     if (extension_dir_.IsValid())
-      LOG(WARNING) << "chromedriver automation extension directory: "
-                   << extension_dir.value();
+      LOG(WARNING) << Driver::name << " automation extension directory: " <<
+                      extension_dir.value();
   }
 }
 
@@ -174,7 +177,8 @@ Status ChromeDesktopImpl::QuitImpl() {
   // we're using a temporary user data directory, we're going to delete
   // the temporary directory anyway, so just send SIGKILL immediately.
   if (!KillProcess(process_.Handle(), !user_data_dir_.IsValid()))
-    return Status(kUnknownError, "cannot kill Chrome");
+    return Status(kUnknownError, "cannot kill " +
+                                 GetBrowserInfo()->browser_name);
   return Status(kOk);
 }
 

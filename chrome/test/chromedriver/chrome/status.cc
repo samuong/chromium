@@ -5,6 +5,7 @@
 #include "chrome/test/chromedriver/chrome/status.h"
 
 #include "base/strings/stringprintf.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 
 namespace {
 
@@ -52,7 +53,7 @@ const char* DefaultMessageForStatusCode(StatusCode code) {
     case kNoSuchExecutionContext:
       return "no such execution context";
     case kChromeNotReachable:
-      return "chrome not reachable";
+      return "browser not reachable";
     case kDisconnected:
       return "disconnected";
     case kForbidden:

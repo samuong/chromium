@@ -23,13 +23,15 @@ class PortServer;
 struct Session;
 class Status;
 class URLRequestContextGetter;
+class Driver;
 
 struct InitSessionParams {
   InitSessionParams(scoped_refptr<URLRequestContextGetter> context_getter,
                     const SyncWebSocketFactory& socket_factory,
                     DeviceManager* device_manager,
                     PortServer* port_server,
-                    PortManager* port_manager);
+                    PortManager* port_manager,
+                    Driver* driver);
   ~InitSessionParams();
 
   scoped_refptr<URLRequestContextGetter> context_getter;
@@ -37,6 +39,7 @@ struct InitSessionParams {
   DeviceManager* device_manager;
   PortServer* port_server;
   PortManager* port_manager;
+  Driver* driver;
 };
 
 // Initializes a session.

@@ -18,6 +18,7 @@
 #include "base/sys_info.h"
 #include "base/values.h"
 #include "chrome/test/chromedriver/alert_commands.h"
+#include "chrome/test/chromedriver/chrome/abstract_driver.h"
 #include "chrome/test/chromedriver/chrome/adb_impl.h"
 #include "chrome/test/chromedriver/chrome/device_manager.h"
 #include "chrome/test/chromedriver/chrome/status.h"
@@ -67,7 +68,8 @@ HttpHandler::HttpHandler(
     const scoped_refptr<base::SingleThreadTaskRunner> io_task_runner,
     const std::string& url_base,
     int adb_port,
-    scoped_ptr<PortServer> port_server)
+    scoped_ptr<PortServer> port_server,
+    scoped_ptr<Driver> driver)
     : quit_func_(quit_func),
       url_base_(url_base),
       received_shutdown_(false),
@@ -81,6 +83,7 @@ HttpHandler::HttpHandler(
   device_manager_.reset(new DeviceManager(adb_.get()));
   port_server_ = port_server.Pass();
   port_manager_.reset(new PortManager(12000, 13000));
+  driver_ = driver.Pass();
 
   CommandMapping commands[] = {
       CommandMapping(
@@ -95,7 +98,8 @@ HttpHandler::HttpHandler(
                                                       socket_factory_,
                                                       device_manager_.get(),
                                                       port_server_.get(),
-                                                      port_manager_.get()))))),
+                                                      port_manager_.get(),
+                                                      driver_.get()))))),
       CommandMapping(kGet,
                      "sessions",
                      base::Bind(&ExecuteGetSessions,
@@ -669,7 +673,8 @@ scoped_ptr<net::HttpServerResponseInfo> HttpHandler::PrepareResponseHelper(
   if (status.IsError()) {
     Status full_status(status);
     full_status.AddDetails(base::StringPrintf(
-        "Driver info: chromedriver=%s,platform=%s %s %s",
+        "Driver info: %s=%s,platform=%s %s %s",
+        Driver::name,
         kChromeDriverVersion,
         base::SysInfo::OperatingSystemName().c_str(),
         base::SysInfo::OperatingSystemVersion().c_str(),

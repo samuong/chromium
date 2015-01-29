@@ -68,7 +68,8 @@ DevToolsHttpClient::DevToolsHttpClient(
 
 DevToolsHttpClient::~DevToolsHttpClient() {}
 
-Status DevToolsHttpClient::Init(const base::TimeDelta& timeout) {
+Status DevToolsHttpClient::Init(const base::TimeDelta& timeout,
+                                const std::string& browser) {
   base::TimeTicks deadline = base::TimeTicks::Now() + timeout;
   std::string version_url = server_url_ + "/json/version";
   std::string data;
@@ -80,7 +81,7 @@ Status DevToolsHttpClient::Init(const base::TimeDelta& timeout) {
     base::PlatformThread::Sleep(base::TimeDelta::FromMilliseconds(50));
   }
 
-  return ParseBrowserInfo(data, &browser_info_);
+  return ParseBrowserInfo(data, &browser_info_, browser);
 }
 
 Status DevToolsHttpClient::GetWebViewsInfo(WebViewsInfo* views_info) {

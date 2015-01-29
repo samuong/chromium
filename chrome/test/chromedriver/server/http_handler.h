@@ -38,6 +38,7 @@ class DeviceManager;
 class PortManager;
 class PortServer;
 class URLRequestContextGetter;
+class Driver;
 
 enum HttpMethod {
   kGet,
@@ -66,7 +67,8 @@ class HttpHandler {
               const scoped_refptr<base::SingleThreadTaskRunner> io_task_runner,
               const std::string& url_base,
               int adb_port,
-              scoped_ptr<PortServer> port_server);
+              scoped_ptr<PortServer> port_server,
+              scoped_ptr<Driver> driver);
   ~HttpHandler();
 
   void Handle(const net::HttpServerRequestInfo& request,
@@ -111,6 +113,7 @@ class HttpHandler {
   scoped_ptr<DeviceManager> device_manager_;
   scoped_ptr<PortServer> port_server_;
   scoped_ptr<PortManager> port_manager_;
+  scoped_ptr<Driver> driver_;
 
   base::WeakPtrFactory<HttpHandler> weak_ptr_factory_;
 
