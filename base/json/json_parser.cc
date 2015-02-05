@@ -21,8 +21,6 @@ namespace internal {
 
 namespace {
 
-const int kStackMaxDepth = 100;
-
 const int32 kExtendedASCIIStart = 0x80;
 
 // This and the class below are used to own the JSON input string for when
@@ -164,20 +162,22 @@ class JSONStringValue : public base::Value {
 // Simple class that checks for maximum recursion/"stack overflow."
 class StackMarker {
  public:
-  explicit StackMarker(int* depth) : depth_(depth) {
+  explicit StackMarker(int* depth, int max_depth)
+      : depth_(depth), max_depth_(max_depth) {
     ++(*depth_);
-    DCHECK_LE(*depth_, kStackMaxDepth);
+    DCHECK_LE(*depth_, max_depth_);
   }
   ~StackMarker() {
     --(*depth_);
   }
 
   bool IsTooDeep() const {
-    return *depth_ >= kStackMaxDepth;
+    return *depth_ >= max_depth_;
   }
 
  private:
   int* const depth_;
+  int max_depth_;
 
   DISALLOW_COPY_AND_ASSIGN(StackMarker);
 };
@@ -191,6 +191,21 @@ JSONParser::JSONParser(int options)
       end_pos_(NULL),
       index_(0),
       stack_depth_(0),
+      line_number_(0),
+      index_last_line_(0),
+      error_code_(JSONReader::JSON_NO_ERROR),
+      error_line_(0),
+      error_column_(0) {
+}
+
+JSONParser::JSONParser(int options, int max_stack_depth)
+    : options_(options),
+      start_pos_(NULL),
+      pos_(NULL),
+      end_pos_(NULL),
+      index_(0),
+      stack_depth_(0),
+      max_stack_depth_(max_stack_depth),
       line_number_(0),
       index_last_line_(0),
       error_code_(JSONReader::JSON_NO_ERROR),
@@ -483,7 +498,7 @@ Value* JSONParser::ConsumeDictionary() {
     return NULL;
   }
 
-  StackMarker depth_check(&stack_depth_);
+  StackMarker depth_check(&stack_depth_, max_stack_depth_);
   if (depth_check.IsTooDeep()) {
     ReportError(JSONReader::JSON_TOO_MUCH_NESTING, 1);
     return NULL;
@@ -547,7 +562,7 @@ Value* JSONParser::ConsumeList() {
     return NULL;
   }
 
-  StackMarker depth_check(&stack_depth_);
+  StackMarker depth_check(&stack_depth_, max_stack_depth_);
   if (depth_check.IsTooDeep()) {
     ReportError(JSONReader::JSON_TOO_MUCH_NESTING, 1);
     return NULL;

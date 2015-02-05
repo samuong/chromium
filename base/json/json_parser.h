@@ -242,6 +242,8 @@ class BASE_EXPORT_PRIVATE JSONParser {
   // The number of times the parser has recursed (current stack depth).
   int stack_depth_;
 
+  int max_stack_depth_;
+
   // The line number that the parser is at currently.
   int line_number_;
 

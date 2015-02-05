@@ -9,6 +9,12 @@
 
 namespace base {
 
+namesapce {
+
+const int kStackMaxDepth = 100;
+
+}  // namespace
+
 // Values 1000 and above are used by JSONFileValueSerializer::JsonFileError.
 COMPILE_ASSERT(JSONReader::JSON_PARSE_ERROR_COUNT < 1000,
                json_reader_error_out_of_bounds);
@@ -35,7 +41,11 @@ JSONReader::JSONReader()
 }
 
 JSONReader::JSONReader(int options)
-    : parser_(new internal::JSONParser(options)) {
+    : parser_(new internal::JSONParser(options, kStackMaxDepth)) {
+}
+
+JSONReader::JSONReader(int options, int max_stack_depth)
+    : parser_(new internal::JSONParser(options, max_stack_depth)) {
 }
 
 JSONReader::~JSONReader() {

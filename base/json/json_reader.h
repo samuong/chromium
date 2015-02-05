@@ -90,6 +90,8 @@ class BASE_EXPORT JSONReader {
   // Constructs a reader with custom options.
   explicit JSONReader(int options);
 
+  JSONReader(int options, int max_stack_depth);
+
   ~JSONReader();
 
   // Reads and parses |json|, returning a Value. The caller owns the returned
