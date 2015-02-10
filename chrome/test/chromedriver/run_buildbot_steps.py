@@ -94,6 +94,10 @@ def _DownloadChromeApks():
   OMAHAPROXY_CSV_URL = 'http://omahaproxy.appspot.com/all'
   CHROME_APK_URL = 'gs://chrome-signed/android-C4MPAR1/%s/arm/Chrome%s.apk'
 
+  sys.path.insert(0, os.path.join(chrome_paths.GetSrc(), 'build', 'android'))
+  from pylib import android_commands
+  from pylib.device import device_utils
+
   f = urllib2.urlopen(OMAHAPROXY_CSV_URL)
 
   try:
@@ -104,17 +108,19 @@ def _DownloadChromeApks():
     channel_idx = header.index('channel')
     current_version_idx = header.index('current_version')
 
-    channel_to_version = {}
+    apk_urls = []
     for row in csv_reader:
       if row[os_idx] == 'android':
-        channel_to_version[row[channel_idx]] = row[current_version_idx]
+        channel = row[channel_idx]
+        current_version = row[current_version_idx]
+        apk_urls.append(CHROME_APK_URL % (current_version, channel.title()))
 
     temp_dir = util.MakeTempDir()
-    for channel, version in channel_to_version.iteritems():
-      apk_url = CHROME_APK_URL % (version, channel.title())
+    device = device_utils.DeviceUtils(android_commands.GetAttachedDevices()[0])
+    for apk_url in apk_urls:
       slave_utils.GSUtilCopy(apk_url, temp_dir)
-      apk_filename = os.path.join(temp_dir, apk_url.split('/')[-1])
-      util.RunCommand(['adb', 'install', '-r', apk_filename])
+      apk_path = os.path.join(temp_dir, apk_url.split('/')[-1])
+      device.Install(apk_path)
 
   except urllib2.URLError as e:
     util.PrintAndFlush('URLError: %s' % error.message)
