@@ -113,9 +113,8 @@ def _DownloadChromeApks():
     for channel, version in channel_to_version.iteritems():
       apk_url = CHROME_APK_URL % (version, channel.title())
       slave_utils.GSUtilCopy(apk_url, temp_dir)
-      apk_filename = os.path.join(temp_dir, url.split('/')[-1])
-      #util.RunCommand(['adb', 'install', '-r', apk_filename])
-      print ' '.join(['adb', 'install', '-r', apk_filename])
+      apk_filename = os.path.join(temp_dir, apk_url.split('/')[-1])
+      util.RunCommand(['adb', 'install', '-r', apk_filename])
 
   except urllib2.URLError as e:
     util.PrintAndFlush('URLError: %s' % error.message)
