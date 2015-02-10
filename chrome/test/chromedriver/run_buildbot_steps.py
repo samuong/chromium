@@ -94,7 +94,7 @@ def _DownloadChromeApks():
   OMAHAPROXY_CSV_URL = 'http://omahaproxy.appspot.com/all'
   CHROME_APK_URL = 'gs://chrome-signed/android-C4MPAR1/%s/arm/Chrome%s.apk'
 
-  f = urllib2.urlopen('http://omahaproxy.appspot.com/all')
+  f = urllib2.urlopen(OMAHAPROXY_CSV_URL)
 
   try:
     csv_reader = csv.reader(f)
