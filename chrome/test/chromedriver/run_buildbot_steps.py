@@ -89,6 +89,42 @@ def _DownloadPrebuilts():
   util.Unzip(zip_path, chrome_paths.GetBuildDir(['host_forwarder']))
 
 
+def _DownloadChromeApks():
+  """Downloads the current beta and stable Chrome APKs from Google Storage."""
+  OMAHAPROXY_CSV_URL = 'http://omahaproxy.appspot.com/all'
+  CHROME_APK_URL = 'gs://chrome-signed/android-C4MPAR1/%s/arm/Chrome%s.apk'
+
+  f = urllib2.urlopen('http://omahaproxy.appspot.com/all')
+
+  try:
+    csv_reader = csv.reader(f)
+
+    header = csv_reader.next()
+    os_idx = header.index('os')
+    channel_idx = header.index('channel')
+    current_version_idx = header.index('current_version')
+
+    channel_to_version = {}
+    for row in csv_reader:
+      if row[os_idx] == 'android':
+        channel_to_version[row[channel_idx]] = row[current_version_idx]
+
+    temp_dir = util.MakeTempDir()
+    for channel, version in channel_to_version.iteritems():
+      apk_url = CHROME_APK_URL % (version, channel.title())
+      slave_utils.GSUtilCopy(apk_url, temp_dir)
+      apk_filename = os.path.join(temp_dir, url.split('/')[-1])
+      #util.RunCommand(['adb', 'install', '-r', apk_filename])
+      print ' '.join(['adb', 'install', '-r', apk_filename])
+
+  except urllib2.URLError as e:
+    util.PrintAndFlush('URLError: %s' % error.message)
+    util.MarkBuildStepError()
+
+  finally:
+    f.close()
+
+
 def _GetTestResultsLog(platform):
   """Gets the test results log for the given platform.
 
@@ -503,6 +539,7 @@ def main():
     if not options.revision and options.update_log:
       parser.error('Must supply a --revision with --update-log')
     _DownloadPrebuilts()
+    _DownloadChromeApks()
   else:
     if not options.revision:
       parser.error('Must supply a --revision')
