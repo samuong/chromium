@@ -91,12 +91,13 @@ def _DownloadPrebuilts():
 
 def _DownloadChromeApks():
   """Downloads the current beta and stable Chrome APKs from Google Storage."""
-  OMAHAPROXY_CSV_URL = 'http://omahaproxy.appspot.com/all'
-  CHROME_APK_URL = 'gs://chrome-signed/android-C4MPAR1/%s/arm/Chrome%s.apk'
 
-  sys.path.insert(0, os.path.join(chrome_paths.GetSrc(), 'build', 'android'))
+  sys.path.append(os.path.join(chrome_paths.GetSrc(), 'build', 'android'))
   from pylib import android_commands
   from pylib.device import device_utils
+
+  OMAHAPROXY_CSV_URL = 'http://omahaproxy.appspot.com/all'
+  CHROME_APK_URL = 'gs://chrome-signed/android-C4MPAR1/%s/arm/Chrome%s.apk'
 
   f = urllib2.urlopen(OMAHAPROXY_CSV_URL)
 
