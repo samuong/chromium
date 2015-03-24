@@ -47,6 +47,10 @@ class CONTENT_EXPORT SyntheticGestureTarget {
   // Returns the minimum number of DIPs two touch pointers have to be apart
   // to perform a pinch-zoom.
   virtual float GetMinScalingSpanInDips() const = 0;
+
+  // Returns the maximum number of DIPs two touch pointers can move apart
+  // before their motion will be considered a pinch scroll by the platform.
+  virtual float GetScalingSpanSlopInDips() const = 0;
 };
 
 }  // namespace content

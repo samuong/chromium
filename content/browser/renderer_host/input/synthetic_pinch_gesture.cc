@@ -115,14 +115,14 @@ void SyntheticPinchGesture::SetupCoordinatesAndStopTime(
   float initial_distance_to_anchor, final_distance_to_anchor;
   if (params_.scale_factor > 1.0f) {  // zooming in
     initial_distance_to_anchor = target->GetMinScalingSpanInDips() / 2.0f;
-    final_distance_to_anchor =
-        (initial_distance_to_anchor + target->GetTouchSlopInDips()) *
-        params_.scale_factor;
-  } else { // zooming out
+    final_distance_to_anchor = (initial_distance_to_anchor +
+                                target->GetScalingSpanSlopInDips() / 2.f) *
+                               params_.scale_factor;
+  } else {  // zooming out
     final_distance_to_anchor = target->GetMinScalingSpanInDips() / 2.0f;
     initial_distance_to_anchor =
-        (final_distance_to_anchor / params_.scale_factor) +
-        target->GetTouchSlopInDips();
+        (final_distance_to_anchor + target->GetScalingSpanSlopInDips() / 2.f) /
+        params_.scale_factor;
   }
 
   start_y_0_ = params_.anchor.y() - initial_distance_to_anchor;

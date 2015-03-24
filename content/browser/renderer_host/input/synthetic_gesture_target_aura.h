@@ -41,8 +41,8 @@ class SyntheticGestureTargetAura : public SyntheticGestureTargetBase {
   GetDefaultSyntheticGestureSourceType() const override;
 
   float GetTouchSlopInDips() const override;
-
   float GetMinScalingSpanInDips() const override;
+  float GetScalingSpanSlopInDips() const override;
 
  private:
   aura::Window* GetWindow() const;

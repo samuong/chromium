@@ -8,8 +8,7 @@
 #include "content/browser/renderer_host/render_widget_host_impl.h"
 #include "jni/TouchEventSynthesizer_jni.h"
 #include "third_party/WebKit/public/web/WebInputEvent.h"
-#include "ui/gfx/android/view_configuration.h"
-#include "ui/gfx/screen.h"
+#include "ui/events/gesture_detection/gesture_configuration.h"
 
 using blink::WebTouchEvent;
 
@@ -93,16 +92,17 @@ SyntheticGestureTargetAndroid::GetDefaultSyntheticGestureSourceType() const {
 }
 
 float SyntheticGestureTargetAndroid::GetTouchSlopInDips() const {
-  float device_scale_factor =
-      gfx::Screen::GetNativeScreen()->GetPrimaryDisplay().device_scale_factor();
-  return gfx::ViewConfiguration::GetTouchSlopInPixels() / device_scale_factor;
+  return ui::GestureConfiguration::GetInstance()
+      ->max_touch_move_in_pixels_for_click();
 }
 
 float SyntheticGestureTargetAndroid::GetMinScalingSpanInDips() const {
-  float device_scale_factor =
-      gfx::Screen::GetNativeScreen()->GetPrimaryDisplay().device_scale_factor();
-  return
-      gfx::ViewConfiguration::GetMinScalingSpanInPixels() / device_scale_factor;
+  return ui::GestureConfiguration::GetInstance()->min_scaling_span_in_pixels();
+}
+
+float SyntheticGestureTargetAndroid::GetScalingSpanSlopInDips() const {
+  return ui::GestureConfiguration::GetInstance()->min_scaling_touch_major() +
+         ui::GestureConfiguration::GetInstance()->span_slop();
 }
 
 }  // namespace content

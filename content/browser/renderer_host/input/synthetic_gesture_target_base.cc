@@ -128,6 +128,13 @@ float SyntheticGestureTargetBase::GetMinScalingSpanInDips() const {
   return 0.0f;
 }
 
+float SyntheticGestureTargetBase::GetScalingSpanSlopInDips() const {
+  // The scaling span slop is only relevant for touch gestures and the
+  // base target doesn't support touch.
+  NOTREACHED();
+  return 0.0f;
+}
+
 bool SyntheticGestureTargetBase::PointIsWithinContents(int x, int y) const {
   gfx::Rect bounds = host_->GetView()->GetViewBounds();
   bounds -= bounds.OffsetFromOrigin();  // Translate the bounds to (0,0).

@@ -50,8 +50,8 @@ class SyntheticGestureTargetBase : public SyntheticGestureTarget {
   base::TimeDelta PointerAssumedStoppedTime() const override;
 
   float GetTouchSlopInDips() const override;
-
   float GetMinScalingSpanInDips() const override;
+  float GetScalingSpanSlopInDips() const override;
 
  protected:
   RenderWidgetHostImpl* render_widget_host() const { return host_; }

@@ -38,8 +38,8 @@ class SyntheticGestureTargetAndroid : public SyntheticGestureTargetBase {
   GetDefaultSyntheticGestureSourceType() const override;
 
   float GetTouchSlopInDips() const override;
-
   float GetMinScalingSpanInDips() const override;
+  float GetScalingSpanSlopInDips() const override;
 
  private:
   // Enum values below need to be kept in sync with TouchEventSynthesizer.java
