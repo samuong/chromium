@@ -51,6 +51,7 @@ class SyntheticGestureTargetBase : public SyntheticGestureTarget {
 
   float GetTouchSlopInDips() const override;
   float GetMinScalingSpanInDips() const override;
+  float GetMinScalingTouchMajorInDips() const override;
   float GetScalingSpanSlopInDips() const override;
 
  protected:

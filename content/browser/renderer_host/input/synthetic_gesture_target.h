@@ -48,8 +48,12 @@ class CONTENT_EXPORT SyntheticGestureTarget {
   // to perform a pinch-zoom.
   virtual float GetMinScalingSpanInDips() const = 0;
 
+  // Returns the minimum number of DIPs, along the major axis of the ellipse
+  // representing the touch contact point, required for a scaling gesture.
+  virtual float GetMinScalingTouchMajorInDips() const = 0;
+
   // Returns the maximum number of DIPs two touch pointers can move apart
-  // before their motion will be considered a pinch scroll by the platform.
+  // before their motion will be considered a pinch scale by the platform.
   virtual float GetScalingSpanSlopInDips() const = 0;
 };
 

@@ -128,6 +128,13 @@ float SyntheticGestureTargetBase::GetMinScalingSpanInDips() const {
   return 0.0f;
 }
 
+float SyntheticGestureTargetBase::GetMinScalingTouchMajorInDips() const {
+  // The minimum scaling touch major is only relevant for touch gestures and the
+  // base target doesn't support touch.
+  NOTREACHED();
+  return 0.0f;
+}
+
 float SyntheticGestureTargetBase::GetScalingSpanSlopInDips() const {
   // The scaling span slop is only relevant for touch gestures and the
   // base target doesn't support touch.

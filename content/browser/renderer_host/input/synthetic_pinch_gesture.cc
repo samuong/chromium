@@ -56,9 +56,9 @@ void SyntheticPinchGesture::ForwardTouchInputEvents(
       }
       SetupCoordinatesAndStopTime(target);
       PressTouchPoints(target, timestamp);
-      state_ = PRESSED;
+      MoveTouchPointOutsidePinchSlop(target, timestamp);
+      state_ = MOVING;
       break;
-    case PRESSED:  // fallthrough
     case MOVING: {
       base::TimeTicks event_timestamp = ClampTimestamp(timestamp);
       float delta = GetDeltaForPointer0AtTime(event_timestamp);
@@ -82,15 +82,25 @@ void SyntheticPinchGesture::PressTouchPoints(SyntheticGestureTarget* target,
   ForwardTouchEvent(target, timestamp);
 }
 
+void SyntheticPinchGesture::MoveTouchPointOutsidePinchSlop(
+    SyntheticGestureTarget* target, const base::TimeTicks& timestamp) {
+  // The initial motion outside the pinch slop region will be truncated.
+  // Prevent associated inconsistencies in scaling by explicilty moving the
+  // initial point of motion just outside the slop region before any time-based
+  // motion occurs.
+  float slop_delta = target->GetScalingSpanSlopInDips() / 2 + 1;
+  slop_delta *= -1;
+  MoveTouchPoints(target, slop_delta, timestamp);
+  LOG(WARNING) << "samuong: slop_delta was " << slop_delta;
+  start_y_0_ -= slop_delta;
+  start_y_1_ += slop_delta;
+  max_pointer_delta_0_ += slop_delta;
+}
+
 void SyntheticPinchGesture::MoveTouchPoints(SyntheticGestureTarget* target,
                                             float delta,
                                             const base::TimeTicks& timestamp) {
-  const double kMinDelta = 9.0;
-  if (state_ == PRESSED || fabsf(delta) < kMinDelta) {
-    state_ = MOVING;
-    delta = copysign(kMinDelta, delta);
-  }
-
+  LOG(WARNING) << "samuong: delta = " << delta;
   // The two pointers move in opposite directions.
   float current_y_0 = start_y_0_ + delta;
   float current_y_1 = start_y_1_ - delta;
@@ -123,12 +133,13 @@ void SyntheticPinchGesture::SetupCoordinatesAndStopTime(
   if (params_.scale_factor > 1.0f) {  // zooming in
     initial_distance_to_anchor = target->GetMinScalingSpanInDips() / 2.0f;
     final_distance_to_anchor = (initial_distance_to_anchor +
-                                target->GetScalingSpanSlopInDips() / 2.f) *
+                                target->GetMinScalingTouchMajorInDips() / 2.f) *
                                params_.scale_factor;
   } else {  // zooming out
     final_distance_to_anchor = target->GetMinScalingSpanInDips() / 2.0f;
     initial_distance_to_anchor =
-        (final_distance_to_anchor + target->GetScalingSpanSlopInDips() / 2.f) /
+        (final_distance_to_anchor +
+         target->GetMinScalingTouchMajorInDips() / 2.f) /
         params_.scale_factor;
   }
 

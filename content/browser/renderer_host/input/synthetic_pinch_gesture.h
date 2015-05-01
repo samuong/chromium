@@ -27,7 +27,6 @@ class CONTENT_EXPORT SyntheticPinchGesture : public SyntheticGesture {
  private:
   enum GestureState {
     SETUP,
-    PRESSED,
     STARTED,
     MOVING,
     DONE
@@ -39,6 +38,8 @@ class CONTENT_EXPORT SyntheticPinchGesture : public SyntheticGesture {
   void UpdateTouchPoints(const base::TimeTicks& timestamp);
   void PressTouchPoints(SyntheticGestureTarget* target,
                         const base::TimeTicks& timestamp);
+  void MoveTouchPointOutsidePinchSlop(SyntheticGestureTarget* target,
+                                      const base::TimeTicks& timestamp);
   void MoveTouchPoints(SyntheticGestureTarget* target, float delta,
                        const base::TimeTicks& timestamp);
   void ReleaseTouchPoints(SyntheticGestureTarget* target,
