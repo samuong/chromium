@@ -56,7 +56,7 @@ void SyntheticPinchGesture::ForwardTouchInputEvents(
       }
       SetupCoordinatesAndStopTime(target);
       PressTouchPoints(target, timestamp);
-      MoveTouchPointOutsidePinchSlop(target, timestamp);
+      MoveTouchPoints(target, 0, timestamp);
       state_ = MOVING;
       break;
     case MOVING: {
@@ -82,28 +82,14 @@ void SyntheticPinchGesture::PressTouchPoints(SyntheticGestureTarget* target,
   ForwardTouchEvent(target, timestamp);
 }
 
-void SyntheticPinchGesture::MoveTouchPointOutsidePinchSlop(
-    SyntheticGestureTarget* target, const base::TimeTicks& timestamp) {
-  // The initial motion outside the pinch slop region will be truncated.
-  // Prevent associated inconsistencies in scaling by explicilty moving the
-  // initial point of motion just outside the slop region before any time-based
-  // motion occurs.
-  float slop_delta = target->GetScalingSpanSlopInDips() / 2 + 1;
-  slop_delta *= -1;
-  MoveTouchPoints(target, slop_delta, timestamp);
-  LOG(WARNING) << "samuong: slop_delta was " << slop_delta;
-  start_y_0_ -= slop_delta;
-  start_y_1_ += slop_delta;
-  max_pointer_delta_0_ += slop_delta;
-}
-
 void SyntheticPinchGesture::MoveTouchPoints(SyntheticGestureTarget* target,
                                             float delta,
                                             const base::TimeTicks& timestamp) {
-  LOG(WARNING) << "samuong: delta = " << delta;
+  float span_slop = target->GetScalingSpanSlopInDips() / 2 + 1;
+
   // The two pointers move in opposite directions.
-  float current_y_0 = start_y_0_ + delta;
-  float current_y_1 = start_y_1_ - delta;
+  float current_y_0 = start_y_0_ - span_slop + delta;
+  float current_y_1 = start_y_1_ + span_slop - delta;
 
   touch_event_.MovePoint(0, params_.anchor.x(), current_y_0);
   touch_event_.MovePoint(1, params_.anchor.x(), current_y_1);
