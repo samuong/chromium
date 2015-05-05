@@ -115,19 +115,14 @@ void SyntheticPinchGesture::SetupCoordinatesAndStopTime(
   // initial span (distance between the pointers) has to be equal to the scaling
   // factor. Since we're moving both pointers at the same speed, each pointer's
   // distance to the anchor is half the span.
-  float initial_distance_to_anchor, final_distance_to_anchor;
-  if (params_.scale_factor > 1.0f) {  // zooming in
-    initial_distance_to_anchor = target->GetMinScalingSpanInDips() / 2.0f;
-    final_distance_to_anchor = (initial_distance_to_anchor +
-                                target->GetMinScalingTouchMajorInDips() / 2.f) *
-                               params_.scale_factor;
-  } else {  // zooming out
-    final_distance_to_anchor = target->GetMinScalingSpanInDips() / 2.0f;
-    initial_distance_to_anchor =
-        (final_distance_to_anchor +
-         target->GetMinScalingTouchMajorInDips() / 2.f) /
-        params_.scale_factor;
-  }
+  float initial_distance_to_anchor = target->GetMinScalingSpanInDips() / 2.0f;
+  float final_distance_to_anchor =
+      (initial_distance_to_anchor +
+       target->GetMinScalingTouchMajorInDips() / 2.0f) *
+      params_.scale_factor;
+
+  if (params_.scale_factor < 1.0f)  // zooming out
+    std::swap(initial_distance_to_anchor, final_distance_to_anchor);
 
   start_y_0_ = params_.anchor.y() - initial_distance_to_anchor;
   start_y_1_ = params_.anchor.y() + initial_distance_to_anchor;
