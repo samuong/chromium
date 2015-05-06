@@ -197,7 +197,7 @@ class SyntheticGestureTest : public DevToolsProtocolTest {
     double final_scale = static_cast<double>(outer_width) / inner_width;
 
     EXPECT_DOUBLE_EQ(1.0, initial_scale);
-    EXPECT_DOUBLE_EQ(target_scale_factor, final_scale);
+    EXPECT_NEAR(target_scale_factor, final_scale, 0.1f);
   }
 };
 
@@ -219,7 +219,7 @@ IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizeZoomOutGesture) {
 #define MAYBE_SynthesizeZoomInGesture DISABLED_SynthesizeZoomInGesture
 #endif
 IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizeZoomInGesture) {
-  SynthesizePinchGesture(3.0);
+  SynthesizePinchGesture(2.0);
 }
 
 #if defined(OS_ANDROID)
