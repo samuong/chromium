@@ -115,7 +115,9 @@ void SyntheticPinchGesture::SetupCoordinatesAndStopTime(
   // initial span (distance between the pointers) has to be equal to the scaling
   // factor. Since we're moving both pointers at the same speed, each pointer's
   // distance to the anchor is half the span.
-  float initial_distance_to_anchor = target->GetMinScalingSpanInDips() / 2.0f;
+  float initial_distance_to_anchor = (target->GetScalingSpanSlopInDips() +
+                                      target->GetMinScalingSpanInDips()) /
+                                     2.0f;
   float final_distance_to_anchor =
       (initial_distance_to_anchor +
        target->GetMinScalingTouchMajorInDips() / 2.0f) *
