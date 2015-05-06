@@ -56,8 +56,9 @@ void SyntheticPinchGesture::ForwardTouchInputEvents(
       }
       SetupCoordinatesAndStopTime(target);
       PressTouchPoints(target, timestamp);
-      state_ = MOVING;
+      state_ = PRESSED;
       break;
+    case PRESSED:  // fallthrough
     case MOVING: {
       base::TimeTicks event_timestamp = ClampTimestamp(timestamp);
       float delta = GetDeltaForPointer0AtTime(event_timestamp);
@@ -84,6 +85,12 @@ void SyntheticPinchGesture::PressTouchPoints(SyntheticGestureTarget* target,
 void SyntheticPinchGesture::MoveTouchPoints(SyntheticGestureTarget* target,
                                             float delta,
                                             const base::TimeTicks& timestamp) {
+  const double kMinDelta = 9.0;
+  if (state_ == PRESSED || fabsf(delta) < kMinDelta) {
+    state_ = MOVING;
+    delta = copysign(kMinDelta, delta);
+  }
+
   // The two pointers move in opposite directions.
   float current_y_0 = start_y_0_ + delta;
   float current_y_1 = start_y_1_ - delta;

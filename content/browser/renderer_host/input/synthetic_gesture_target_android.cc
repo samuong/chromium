@@ -101,8 +101,7 @@ float SyntheticGestureTargetAndroid::GetMinScalingSpanInDips() const {
 }
 
 float SyntheticGestureTargetAndroid::GetScalingSpanSlopInDips() const {
-  return ui::GestureConfiguration::GetInstance()->min_scaling_touch_major() +
-         ui::GestureConfiguration::GetInstance()->span_slop();
+  return ui::GestureConfiguration::GetInstance()->min_scaling_touch_major();
 }
 
 }  // namespace content

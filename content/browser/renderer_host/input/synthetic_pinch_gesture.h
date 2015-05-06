@@ -27,6 +27,7 @@ class CONTENT_EXPORT SyntheticPinchGesture : public SyntheticGesture {
  private:
   enum GestureState {
     SETUP,
+    PRESSED,
     STARTED,
     MOVING,
     DONE

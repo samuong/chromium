@@ -138,8 +138,8 @@ IN_PROC_BROWSER_TEST_F(CaptureScreenshotTest, MAYBE_CaptureScreenshot) {
 }
 
 class SyntheticGestureTest : public DevToolsProtocolTest {
-#if !defined(OS_ANDROID)
  protected:
+#if !defined(OS_ANDROID)
   void SetUpOnMainThread() override {
     DevToolsProtocolTest::SetUpOnMainThread();
 
@@ -158,46 +158,77 @@ class SyntheticGestureTest : public DevToolsProtocolTest {
     SendCommand("Page.setTouchEmulationEnabled", params.Pass());
   }
 #endif
+
+  void SynthesizePinchGesture(double target_scale_factor) {
+    GURL test_url = GetTestUrl("devtools", "synthetic_gesture_tests.html");
+    NavigateToURLBlockUntilNavigationsComplete(shell(), test_url, 1);
+
+    int outer_width, inner_width;
+    ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
+        shell()->web_contents(),
+        "domAutomationController.send(window.outerWidth)",
+        &outer_width));
+    ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
+        shell()->web_contents(),
+        "domAutomationController.send(window.innerWidth)",
+        &inner_width));
+    double initial_scale = static_cast<double>(outer_width) / inner_width;
+
+    int inner_height;
+    ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
+        shell()->web_contents(),
+        "domAutomationController.send(window.innerHeight)",
+        &inner_height));
+
+    scoped_ptr<base::DictionaryValue> params(new base::DictionaryValue());
+    params->SetInteger("x", inner_width / 2);
+    params->SetInteger("y", inner_height / 2);
+    params->SetDouble("scaleFactor", target_scale_factor);
+    SendCommand("Input.synthesizePinchGesture", params.Pass());
+
+    ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
+        shell()->web_contents(),
+        "domAutomationController.send(window.outerWidth)",
+        &outer_width));
+    ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
+        shell()->web_contents(),
+        "domAutomationController.send(window.innerWidth)",
+        &inner_width));
+    double final_scale = static_cast<double>(outer_width) / inner_width;
+
+    EXPECT_DOUBLE_EQ(1.0, initial_scale);
+    EXPECT_DOUBLE_EQ(target_scale_factor, final_scale);
+  }
 };
 
 #if defined(OS_ANDROID)
-// crbug.com/469947
-#define MAYBE_SynthesizePinchGesture DISABLED_SynthesizePinchGesture
+#define MAYBE_SynthesizeZoomOutGesture SynthesizeZoomOutGesture
 #else
 // crbug.com/460128
-#define MAYBE_SynthesizePinchGesture DISABLED_SynthesizePinchGesture
+#define MAYBE_SynthesizeZoomOutGesture DISABLED_SynthesizeZoomOutGesture
 #endif
-IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizePinchGesture) {
-  GURL test_url = GetTestUrl("devtools", "synthetic_gesture_tests.html");
-  NavigateToURLBlockUntilNavigationsComplete(shell(), test_url, 1);
+IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizeZoomOutGesture) {
+  SynthesizePinchGesture(0.5);
+}
 
-  int old_width;
-  ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
-      shell()->web_contents(),
-      "domAutomationController.send(window.innerWidth)", &old_width));
+#if defined(OS_ANDROID)
+#define MAYBE_SynthesizeZoomInGesture SynthesizeZoomInGesture
+#else
+// crbug.com/460128
+#define MAYBE_SynthesizeZoomInGesture DISABLED_SynthesizeZoomInGesture
+#endif
+IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizeZoomInGesture) {
+  SynthesizePinchGesture(2.0);
+}
 
-  int old_height;
-  ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
-      shell()->web_contents(),
-      "domAutomationController.send(window.innerHeight)", &old_height));
-
-  scoped_ptr<base::DictionaryValue> params(new base::DictionaryValue());
-  params->SetInteger("x", old_width / 2);
-  params->SetInteger("y", old_height / 2);
-  params->SetDouble("scaleFactor", 2.0);
-  SendCommand("Input.synthesizePinchGesture", params.Pass());
-
-  int new_width;
-  ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
-      shell()->web_contents(),
-      "domAutomationController.send(window.innerWidth)", &new_width));
-  ASSERT_DOUBLE_EQ(2.0, static_cast<double>(old_width) / new_width);
-
-  int new_height;
-  ASSERT_TRUE(content::ExecuteScriptAndExtractInt(
-      shell()->web_contents(),
-      "domAutomationController.send(window.innerHeight)", &new_height));
-  ASSERT_DOUBLE_EQ(2.0, static_cast<double>(old_height) / new_height);
+#if defined(OS_ANDROID)
+#define MAYBE_SynthesizeZoomIn3xGesture SynthesizeZoomIn3xGesture
+#else
+// crbug.com/460128
+#define MAYBE_SynthesizeZoomIn3xGesture DISABLED_SynthesizeZoomIn3xGesture
+#endif
+IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizeZoomIn3xGesture) {
+  SynthesizePinchGesture(3.0);
 }
 
 #if defined(OS_ANDROID)
