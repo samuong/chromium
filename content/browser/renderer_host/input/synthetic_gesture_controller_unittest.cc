@@ -41,6 +41,8 @@ const int kFlushInputRateInMs = 16;
 const int kPointerAssumedStoppedTimeMs = 43;
 const float kTouchSlopInDips = 7.0f;
 const float kMinScalingSpanInDips = 27.5f;
+const float kMinScalingTouchMajorInDips = 50.0f;
+const float kScalingSpanSlopInDips = 30.0f;
 
 enum TouchGestureType { TOUCH_SCROLL, TOUCH_DRAG };
 
@@ -104,6 +106,14 @@ class MockSyntheticGestureTarget : public SyntheticGestureTarget {
 
   float GetMinScalingSpanInDips() const override {
     return kMinScalingSpanInDips;
+  }
+
+  float GetMinScalingTouchMajorInDips() const override {
+    return kMinScalingTouchMajorInDips;
+  }
+
+  float GetScalingSpanSlopInDips() const override {
+    return kScalingSpanSlopInDips;
   }
 
   bool flush_requested() const { return flush_requested_; }
