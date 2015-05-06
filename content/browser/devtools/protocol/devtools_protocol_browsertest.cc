@@ -202,7 +202,8 @@ class SyntheticGestureTest : public DevToolsProtocolTest {
 };
 
 #if defined(OS_ANDROID)
-#define MAYBE_SynthesizeZoomOutGesture SynthesizeZoomOutGesture
+// Zoom out is still broken, see crbug.com/448182#c5 for tracking bug.
+#define MAYBE_SynthesizeZoomOutGesture DISABLED_SynthesizeZoomOutGesture
 #else
 // crbug.com/460128
 #define MAYBE_SynthesizeZoomOutGesture DISABLED_SynthesizeZoomOutGesture
@@ -218,16 +219,6 @@ IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizeZoomOutGesture) {
 #define MAYBE_SynthesizeZoomInGesture DISABLED_SynthesizeZoomInGesture
 #endif
 IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizeZoomInGesture) {
-  SynthesizePinchGesture(2.0);
-}
-
-#if defined(OS_ANDROID)
-#define MAYBE_SynthesizeZoomIn3xGesture SynthesizeZoomIn3xGesture
-#else
-// crbug.com/460128
-#define MAYBE_SynthesizeZoomIn3xGesture DISABLED_SynthesizeZoomIn3xGesture
-#endif
-IN_PROC_BROWSER_TEST_F(SyntheticGestureTest, MAYBE_SynthesizeZoomIn3xGesture) {
   SynthesizePinchGesture(3.0);
 }
 

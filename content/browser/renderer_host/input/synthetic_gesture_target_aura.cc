@@ -144,9 +144,7 @@ float SyntheticGestureTargetAura::GetMinScalingSpanInDips() const {
 }
 
 float SyntheticGestureTargetAura::GetScalingSpanSlopInDips() const {
-  return ui::GestureConfiguration::GetInstance()
-      ->min_scaling_touch_major() ui::GestureConfiguration::GetInstance()
-      ->span_slop();
+  return ui::GestureConfiguration::GetInstance()->span_slop();
 }
 
 aura::Window* SyntheticGestureTargetAura::GetWindow() const {
