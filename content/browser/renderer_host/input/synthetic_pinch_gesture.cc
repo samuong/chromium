@@ -85,6 +85,11 @@ void SyntheticPinchGesture::PressTouchPoints(SyntheticGestureTarget* target,
 void SyntheticPinchGesture::MoveTouchPoints(SyntheticGestureTarget* target,
                                             float delta,
                                             const base::TimeTicks& timestamp) {
+  // |start_y_0_| and |start_y_1_| refer to the location of the touchstart
+  // events, but a pinch gesture will only be detected once a touchmove event
+  // occurs outside of the slop region. So we need to add |span_slop/2+1| to
+  // both |current_y_0| and |current_y_1| to ensure that this touchmove event is
+  // strictly outside of the slop region.
   float span_slop = target->GetScalingSpanSlopInDips() / 2 + 1;
 
   // The two pointers move in opposite directions.
