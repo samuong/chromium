@@ -284,13 +284,18 @@ class MockSyntheticPinchTouchTarget : public MockSyntheticGestureTarget {
   ZoomDirection zoom_direction() const { return zoom_direction_; }
 
   float ComputeScaleFactor() const {
+    float initial_distance_to_anchor = initial_pointer_distance_ / 2.0f;
+    float final_distance_to_anchor =
+        (last_pointer_distance_ - GetScalingSpanSlopInDips()) / 2.0f - 1.0f;
     switch (zoom_direction_) {
       case ZOOM_IN:
-        return last_pointer_distance_ /
-               (initial_pointer_distance_ + 2 * GetTouchSlopInDips());
+        return final_distance_to_anchor /
+               (initial_distance_to_anchor +
+                GetMinScalingTouchMajorInDips() / 2.0f);
       case ZOOM_OUT:
-        return last_pointer_distance_ /
-               (initial_pointer_distance_ - 2 * GetTouchSlopInDips());
+        return initial_distance_to_anchor /
+               (final_distance_to_anchor +
+                GetMinScalingTouchMajorInDips() / 2.0f);
       case ZOOM_DIRECTION_UNKNOWN:
         return 1.0f;
       default:
