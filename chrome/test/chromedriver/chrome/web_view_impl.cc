@@ -398,13 +398,15 @@ Status WebViewImpl::DispatchKeyEvents(const std::list<KeyEvent>& events) {
       params.SetInteger("modifiers", it->modifiers);
     }
     params.SetString("text", it->modified_text);
+    if (!it->modified_text.empty())
+      params.SetString("key", it->modified_text);
     params.SetString("unmodifiedText", it->unmodified_text);
     params.SetInteger("nativeVirtualKeyCode", it->key_code);
     params.SetInteger("windowsVirtualKeyCode", it->key_code);
     ui::DomCode dom_code = ui::UsLayoutKeyboardCodeToDomCode(it->key_code);
     std::string key = ui::KeycodeConverter::DomCodeToCodeString(dom_code);
     if (!key.empty())
-      params.SetString("key", key);
+      params.SetString("code", key);
     Status status = client_->SendCommand("Input.dispatchKeyEvent", params);
     if (status.IsError())
       return status;

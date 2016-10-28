@@ -324,12 +324,14 @@ Status ConvertKeysToKeyEvents(const base::string16& client_keys,
       }
     }
 
-    key_events.push_back(CreateKeyDownEvent(key_code, all_modifiers));
+    key_events.push_back(KeyEvent(kRawKeyDownEventType, all_modifiers,
+                                  modified_text, unmodified_text, key_code));
     if (unmodified_text.length() || modified_text.length()) {
       key_events.push_back(
           CreateCharEvent(unmodified_text, modified_text, all_modifiers));
     }
-    key_events.push_back(CreateKeyUpEvent(key_code, all_modifiers));
+    key_events.push_back(KeyEvent(kKeyUpEventType, all_modifiers, modified_text,
+                                  unmodified_text, key_code));
 
     for (int i = 2; i > -1; --i) {
       if (necessary_modifiers[i]) {
