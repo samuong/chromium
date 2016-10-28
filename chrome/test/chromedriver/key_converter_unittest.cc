@@ -275,7 +275,6 @@ TEST(KeyConverter, MAYBE_AllShorthandKeys) {
       ->SetText("\r", "\r")
       ->Generate(&key_events);
   builder.Generate(&key_events);
-  // suppress char events on mac?
   builder.SetKeyCode(ui::VKEY_TAB)->SetText("\t", "\t")->Generate(&key_events);
   builder.SetKeyCode(ui::VKEY_BACK)->SetText("\b", "\b")->Generate(&key_events);
   builder.SetKeyCode(ui::VKEY_SPACE)->SetText(" ", " ")->Generate(&key_events);
