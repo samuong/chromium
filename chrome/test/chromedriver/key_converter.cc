@@ -226,9 +226,9 @@ Status ConvertKeysToKeyEvents(const base::string16& client_keys,
       }
       KeyEventBuilder builder;
       if (modifier_down)
-        builder.SetType(kKeyUpEventType);
-      else
         builder.SetType(kRawKeyDownEventType);
+      else
+        builder.SetType(kKeyUpEventType);
       key_events.push_back(builder.SetKeyCode(key_code)
                                  ->SetModifiers(sticky_modifiers)
                                  ->Build());
