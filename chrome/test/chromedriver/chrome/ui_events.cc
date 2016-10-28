@@ -57,6 +57,11 @@ KeyEventBuilder* KeyEventBuilder::SetType(KeyEventType type) {
   return this;
 }
 
+KeyEventBuilder* KeyEventBuilder::AddModifiers(int modifiers) {
+  key_event_.modifiers |= modifiers;
+  return this;
+}
+
 KeyEventBuilder* KeyEventBuilder::SetModifiers(int modifiers) {
   key_event_.modifiers = modifiers;
   return this;
@@ -77,4 +82,11 @@ KeyEventBuilder* KeyEventBuilder::SetKeyCode(ui::KeyboardCode key_code) {
 KeyEvent KeyEventBuilder::Build() {
   DCHECK(key_event_.type != kInvalidEventType);
   return key_event_;
+}
+
+void KeyEventBuilder::Generate(std::list<KeyEvent>* key_events) {
+  key_events->push_back(SetType(kRawKeyDownEventType)->Build());
+  if (key_event_.modified_text.length() || key_event_.unmodified_text.length())
+    key_events->push_back(SetType(kCharEventType)->Build());
+  key_events->push_back(SetType(kKeyUpEventType)->Build());
 }

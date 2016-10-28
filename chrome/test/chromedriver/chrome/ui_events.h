@@ -5,6 +5,7 @@
 #ifndef CHROME_TEST_CHROMEDRIVER_CHROME_UI_EVENTS_H_
 #define CHROME_TEST_CHROMEDRIVER_CHROME_UI_EVENTS_H_
 
+#include <list>
 #include <string>
 
 #include "base/macros.h"
@@ -102,11 +103,13 @@ class KeyEventBuilder {
   KeyEventBuilder();
   virtual ~KeyEventBuilder();
   KeyEventBuilder* SetType(KeyEventType type);
+  KeyEventBuilder* AddModifiers(int modifiers);
   KeyEventBuilder* SetModifiers(int modifiers);
   KeyEventBuilder* SetText(std::string unmodified_text,
                            std::string modified_text);
   KeyEventBuilder* SetKeyCode(ui::KeyboardCode key_code);
   KeyEvent Build();
+  void Generate(std::list<KeyEvent>* key_events);
 
  private:
   KeyEvent key_event_;

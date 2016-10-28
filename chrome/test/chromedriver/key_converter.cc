@@ -314,14 +314,10 @@ Status ConvertKeysToKeyEvents(const base::string16& client_keys,
     }
 
     KeyEventBuilder builder;
-    builder.SetType(kRawKeyDownEventType)
-          ->SetModifiers(all_modifiers)
-          ->SetText(unmodified_text, modified_text)
-          ->SetKeyCode(key_code);
-    key_events.push_back(builder.Build());
-    if (unmodified_text.length() || modified_text.length())
-      key_events.push_back(builder.SetType(kCharEventType)->Build());
-    key_events.push_back(builder.SetType(kKeyUpEventType)->Build());
+    builder.SetModifiers(all_modifiers)
+        ->SetText(unmodified_text, modified_text)
+        ->SetKeyCode(key_code)
+        ->Generate(&key_events);
 
     for (int i = 2; i > -1; --i) {
       if (necessary_modifiers[i]) {
