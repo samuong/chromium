@@ -4,6 +4,8 @@
 
 #include "chrome/test/chromedriver/chrome/ui_events.h"
 
+#include "base/logging.h"
+
 MouseEvent::MouseEvent(MouseEventType type,
                        MouseButton button,
                        int x,
@@ -40,3 +42,39 @@ KeyEvent::KeyEvent(KeyEventType type,
       key_code(key_code) {}
 
 KeyEvent::~KeyEvent() {}
+
+KeyEventBuilder::KeyEventBuilder()
+    : key_event_(kInvalidEventType,
+                 0,
+                 std::string(),
+                 std::string(),
+                 ui::VKEY_UNKNOWN) {}
+
+KeyEventBuilder::~KeyEventBuilder() {}
+
+KeyEventBuilder* KeyEventBuilder::SetType(KeyEventType type) {
+  key_event_.type = type;
+  return this;
+}
+
+KeyEventBuilder* KeyEventBuilder::SetModifiers(int modifiers) {
+  key_event_.modifiers = modifiers;
+  return this;
+}
+
+KeyEventBuilder* KeyEventBuilder::SetText(std::string unmodified_text,
+                                          std::string modified_text) {
+  key_event_.unmodified_text = unmodified_text;
+  key_event_.modified_text = modified_text;
+  return this;
+}
+
+KeyEventBuilder* KeyEventBuilder::SetKeyCode(ui::KeyboardCode key_code) {
+  key_event_.key_code = key_code;
+  return this;
+}
+
+KeyEvent KeyEventBuilder::Build() {
+  DCHECK(key_event_.type != kInvalidEventType);
+  return key_event_;
+}
