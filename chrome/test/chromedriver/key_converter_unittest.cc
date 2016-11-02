@@ -163,11 +163,11 @@ TEST(KeyConverter, NeedsCtrlAndAlt) {
       ->SetText("q", "@");
 
   std::list<KeyEvent> key_events;
-  key_events.push_back(ctrl_builder.SetType(kRawKeyDownEvent)->Build());
-  key_events.push_back(alt_builder.SetType(kRawKeyDownEvent)->Build());
+  key_events.push_back(ctrl_builder.SetType(kRawKeyDownEventType)->Build());
+  key_events.push_back(alt_builder.SetType(kRawKeyDownEventType)->Build());
   q_builder.Generate(&key_events);
-  key_events.push_back(alt_builder.SetType(kKeyUpEvent)->Build());
-  key_events.push_back(ctrl_builder.SetType(kKeyUpEvent)->Build());
+  key_events.push_back(alt_builder.SetType(kKeyUpEventType)->Build());
+  key_events.push_back(ctrl_builder.SetType(kKeyUpEventType)->Build());
 
   ui::ScopedKeyboardLayout keyboard_layout(ui::KEYBOARD_LAYOUT_GERMAN);
   CheckEventsReleaseModifiers("@", key_events);
