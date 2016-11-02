@@ -67,8 +67,8 @@ KeyEventBuilder* KeyEventBuilder::SetModifiers(int modifiers) {
   return this;
 }
 
-KeyEventBuilder* KeyEventBuilder::SetText(std::string unmodified_text,
-                                          std::string modified_text) {
+KeyEventBuilder* KeyEventBuilder::SetText(const std::string& unmodified_text,
+                                          const std::string& modified_text) {
   key_event_.unmodified_text = unmodified_text;
   key_event_.modified_text = modified_text;
   return this;

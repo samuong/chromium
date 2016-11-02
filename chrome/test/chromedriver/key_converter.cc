@@ -230,8 +230,8 @@ Status ConvertKeysToKeyEvents(const base::string16& client_keys,
       else
         builder.SetType(kKeyUpEventType);
       key_events.push_back(builder.SetKeyCode(key_code)
-                                 ->SetModifiers(sticky_modifiers)
-                                 ->Build());
+                               ->SetModifiers(sticky_modifiers)
+                               ->Build());
       continue;
     }
 
