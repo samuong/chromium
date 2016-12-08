@@ -94,6 +94,7 @@
 #include "content/renderer/browser_plugin/browser_plugin.h"
 #include "content/renderer/browser_plugin/browser_plugin_manager.h"
 #include "content/renderer/child_frame_compositing_helper.h"
+#include "content/renderer/chromedriver/chromedriver_extension.h"
 #include "content/renderer/context_menu_params_builder.h"
 #include "content/renderer/devtools/devtools_agent.h"
 #include "content/renderer/dom_automation_controller.h"
@@ -3745,6 +3746,9 @@ void RenderFrameImpl::didClearWindowObject(blink::WebLocalFrame* frame) {
 
   const base::CommandLine& command_line =
       *base::CommandLine::ForCurrentProcess();
+
+  if (command_line.HasSwitch(switches::kEnableChromeDriver))
+    ChromeDriverExtension::Install(frame);
 
   if (command_line.HasSwitch(cc::switches::kEnableGpuBenchmarking))
     GpuBenchmarking::Install(frame);

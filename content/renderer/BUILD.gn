@@ -65,6 +65,8 @@ target(link_target_type, "renderer") {
     "categorized_worker_pool.h",
     "child_frame_compositing_helper.cc",
     "child_frame_compositing_helper.h",
+    "chromedriver/chromedriver_extension.cc",
+    "chromedriver/chromedriver_extension.h",
     "clipboard_utils.cc",
     "clipboard_utils.h",
     "context_menu_params_builder.cc",
