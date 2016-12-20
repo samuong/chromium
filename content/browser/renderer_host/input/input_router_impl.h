@@ -218,10 +218,9 @@ class CONTENT_EXPORT InputRouterImpl
   // The next MoveCaret to send, if any.
   std::unique_ptr<IPC::Message> next_move_caret_;
 
-  // A queue of the mouse move events sent to the renderer. Similar
-  // to |key_queue_|.
-  typedef std::deque<MouseEventWithLatencyInfo> MouseMoveQueue;
-  MouseMoveQueue mouse_move_queue_;
+  // A queue of the mouse events sent to the renderer. Similar to |key_queue_|.
+  typedef std::deque<MouseEventWithLatencyInfo> MouseQueue;
+  MouseQueue mouse_queue_;
 
   // A queue of keyboard events. We can't trust data from the renderer so we
   // stuff key events into a queue and pop them out on ACK, feeding our copy
