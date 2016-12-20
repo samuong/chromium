@@ -181,6 +181,7 @@ void SendSynthesizeScrollGestureResponse(
 
 InputHandler::InputHandler()
     : host_(NULL),
+      input_queued_(false),
       page_scale_factor_(1.0),
       last_id_(0),
       weak_factory_(this) {
@@ -189,12 +190,30 @@ InputHandler::InputHandler()
 InputHandler::~InputHandler() {
 }
 
-void InputHandler::SetRenderFrameHost(RenderFrameHostImpl* host) {
-  host_ = host;
+void InputHandler::OnInputEvent(const blink::WebInputEvent& event) {
+  input_queued_ = true;
+}
+
+void InputHandler::OnInputEventAck(const blink::WebInputEvent& event) {
+  if (blink::WebInputEvent::isKeyboardEventType(event.type) &&
+      !pending_key_callbacks_.empty()) {
+    pending_key_callbacks_.front()->sendSuccess();
+    pending_key_callbacks_.pop_front();
+  } else if (blink::WebInputEvent::isMouseEventType(event.type) &&
+             !pending_mouse_callbacks_.empty()) {
+    pending_mouse_callbacks_.front()->sendSuccess();
+    pending_mouse_callbacks_.pop_front();
+  }
 }
 
 void InputHandler::Wire(UberDispatcher* dispatcher) {
   Input::Dispatcher::wire(dispatcher, this);
+}
+
+void InputHandler::SetRenderFrameHost(RenderFrameHostImpl* host) {
+  host_ = host;
+  if (host)
+    host->GetRenderWidgetHost()->AddInputEventObserver(this);
 }
 
 void InputHandler::OnSwapCompositorFrame(
@@ -204,10 +223,13 @@ void InputHandler::OnSwapCompositorFrame(
 }
 
 Response InputHandler::Disable() {
+  ClearPendingKeyAndMouseCallbacks();
+  if (host_)
+    host_->GetRenderWidgetHost()->RemoveInputEventObserver(this);
   return Response::OK();
 }
 
-Response InputHandler::DispatchKeyEvent(
+void InputHandler::DispatchKeyEvent(
     const std::string& type,
     Maybe<int> modifiers,
     Maybe<double> timestamp,
@@ -220,7 +242,8 @@ Response InputHandler::DispatchKeyEvent(
     Maybe<int> native_virtual_key_code,
     Maybe<bool> auto_repeat,
     Maybe<bool> is_keypad,
-    Maybe<bool> is_system_key) {
+    Maybe<bool> is_system_key,
+    std::unique_ptr<DispatchKeyEventCallback> callback) {
   NativeWebKeyboardEvent event;
   event.skip_in_browser = true;
 
@@ -233,16 +256,18 @@ Response InputHandler::DispatchKeyEvent(
   } else if (type == Input::DispatchKeyEvent::TypeEnum::RawKeyDown) {
     event.type = blink::WebInputEvent::RawKeyDown;
   } else {
-    return Response::InvalidParams(
-        base::StringPrintf("Unexpected event type '%s'", type.c_str()));
+    callback->sendFailure(Response::InvalidParams(
+        base::StringPrintf("Unexpected event type '%s'", type.c_str())));
   }
 
   SetEventModifiers(&event, modifiers.fromMaybe(0));
   SetEventTimestamp(&event, std::move(timestamp));
   if (!SetKeyboardEventText(event.text, std::move(text)))
-    return Response::InvalidParams("Invalid 'text' parameter");
-  if (!SetKeyboardEventText(event.unmodifiedText, std::move(unmodified_text)))
-    return Response::InvalidParams("Invalid 'unmodifiedText' parameter");
+    callback->sendFailure(Response::InvalidParams("Invalid 'text' parameter"));
+  if (!SetKeyboardEventText(event.unmodifiedText, std::move(unmodified_text))) {
+    callback->sendFailure(
+        Response::InvalidParams("Invalid 'unmodifiedText' parameter"));
+  }
 
   if (windows_virtual_key_code.isJust())
     event.windowsKeyCode = windows_virtual_key_code.fromJust();
@@ -266,31 +291,36 @@ Response InputHandler::DispatchKeyEvent(
   }
 
   if (!host_ || !host_->GetRenderWidgetHost())
-    return Response::InternalError();
+    callback->sendFailure(Response::InternalError());
 
   host_->GetRenderWidgetHost()->Focus();
+  input_queued_ = false;
   host_->GetRenderWidgetHost()->ForwardKeyboardEvent(event);
-  return Response::OK();
+  if (input_queued_)
+    pending_key_callbacks_.push_back(std::move(callback));
+  else
+    callback->sendSuccess();
 }
 
-Response InputHandler::DispatchMouseEvent(
+void InputHandler::DispatchMouseEvent(
     const std::string& type,
     int x,
     int y,
     Maybe<int> modifiers,
     Maybe<double> timestamp,
     Maybe<std::string> button,
-    Maybe<int> click_count) {
+    Maybe<int> click_count,
+    std::unique_ptr<DispatchMouseEventCallback> callback) {
   blink::WebMouseEvent event;
 
   if (!SetMouseEventType(&event, type)) {
-    return Response::InvalidParams(
-        base::StringPrintf("Unexpected event type '%s'", type.c_str()));
+    callback->sendFailure(Response::InvalidParams(
+        base::StringPrintf("Unexpected event type '%s'", type.c_str())));
   }
   SetEventModifiers(&event, modifiers.fromMaybe(0));
   SetEventTimestamp(&event, std::move(timestamp));
   if (!SetMouseEventButton(&event, button.fromMaybe("")))
-    return Response::InvalidParams("Invalid mouse button");
+    callback->sendFailure(Response::InvalidParams("Invalid mouse button"));
 
   event.x = x * page_scale_factor_;
   event.y = y * page_scale_factor_;
@@ -302,11 +332,15 @@ Response InputHandler::DispatchMouseEvent(
   event.pointerType = blink::WebPointerProperties::PointerType::Mouse;
 
   if (!host_ || !host_->GetRenderWidgetHost())
-    return Response::InternalError();
+    callback->sendFailure(Response::InternalError());
 
   host_->GetRenderWidgetHost()->Focus();
+  input_queued_ = false;
   host_->GetRenderWidgetHost()->ForwardMouseEvent(event);
-  return Response::OK();
+  if (input_queued_)
+    pending_mouse_callbacks_.push_back(std::move(callback));
+  else
+    callback->sendSuccess();
 }
 
 Response InputHandler::EmulateTouchFromMouseEvent(const std::string& type,
@@ -536,6 +570,15 @@ void InputHandler::SynthesizeTapGesture(
         base::Bind(&TapGestureResponse::OnGestureResult,
                    base::Unretained(response)));
   }
+}
+
+void InputHandler::ClearPendingKeyAndMouseCallbacks() {
+  for (auto& callback : pending_key_callbacks_)
+    callback->sendSuccess();
+  pending_key_callbacks_.clear();
+  for (auto& callback : pending_mouse_callbacks_)
+    callback->sendSuccess();
+  pending_mouse_callbacks_.clear();
 }
 
 }  // namespace protocol
